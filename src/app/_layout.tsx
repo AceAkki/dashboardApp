@@ -51,6 +51,8 @@ export default function RootLayout() {
   useTaskReminders();
 
   if (!ready) return null;
+
+  
   // boot screen
   if (isBootEnable) {
     if (!booted) return <BootScreen onDone={() => setBooted(true)} username={username} />;
