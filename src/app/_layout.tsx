@@ -52,7 +52,9 @@ export default function RootLayout() {
 
   if (!ready) return null;
   // boot screen
-  if (!booted && isBootEnable) return <BootScreen onDone={() => setBooted(true)} username={username} />;
+  if (isBootEnable) {
+    if (!booted) return <BootScreen onDone={() => setBooted(true)} username={username} />;
+  }
 
   return (
     <>
