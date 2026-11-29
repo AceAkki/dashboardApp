@@ -18,12 +18,14 @@ import {bootMap, type BootMapKey} from "@/global/bootMap"
 import useWidgetSync from "@/features/widgets/useWidgetSync";
 
 export default function RootLayout() {
-  const {username, isLoggedIn, BootOption, isBootEnable} = useUserStore(
+  const {username, isLoggedIn, BootOption, isBootEnable, isAppBooted, setIsAppBooted} = useUserStore(
     useShallow((s) => ({
       username:s.username,
       isLoggedIn :  s.username.length > 0,
       BootOption: s.BootOption,
-      isBootEnable:s.bootedUser, 
+      isAppBooted:s.isAppBooted,
+      setIsAppBooted:s.setIsAppBooted,
+      isBootEnable:s.isBootEnable, 
     })));
   const BootScreen = bootMap[BootOption as BootMapKey];
 
@@ -38,7 +40,7 @@ export default function RootLayout() {
   }, []);
 
   // boot screen shows once per app launch, after the native splash hides
-  const [booted, setBooted] = useState(false);
+  // const [booted, setBooted] = useState(false);
 
   // new ------------------------
   const ready = hydrated;
@@ -54,7 +56,7 @@ export default function RootLayout() {
 
   // boot screen
   if (isBootEnable) {
-    if (!booted) return <BootScreen onDone={() => setBooted(true)} username={username} />;
+    if (!isAppBooted) return <BootScreen onDone={() => setIsAppBooted()} username={username} />;
   }
 
   return (

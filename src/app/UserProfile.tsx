@@ -90,8 +90,8 @@ const UserProfile = () => {
     logOutUser,
     updateUser,
     BootOption,
-    bootedUser,
-    setBootedUser,
+    isBootEnable,
+    setIsBootEnable,
     updateBootOption,
     updateLastBackup,
     lastBackup,
@@ -111,8 +111,8 @@ const UserProfile = () => {
       updateUser: st.updateUser,
       BootOption: st.BootOption,
       updateBootOption: st.updateBootOption,
-      bootedUser:st.bootedUser, 
-      setBootedUser:st.setBootedUser,
+      isBootEnable:st.isBootEnable, 
+      setIsBootEnable:st.setIsBootEnable,
       lastBackup:st.lastBackup, 
       updateLastBackup:st.updateLastBackup,
       currentBackupType:st.currentBackupType,
@@ -544,8 +544,8 @@ const UserProfile = () => {
         <Panel
           title="Boot"
           right={
-            <Status tone={bootedUser ? "ok" : "err"}>
-              {bootedUser ? "ENABLE" : "DISABLE"}
+            <Status tone={isBootEnable ? "ok" : "err"}>
+              {isBootEnable ? "ENABLE" : "DISABLE"}
             </Status>
           }
         >
@@ -579,7 +579,7 @@ const UserProfile = () => {
 
           <View style={{ marginTop: spacing.md }}>
             <Button variant="secondary" icon="power-outline" label="Turn OFF Boot"
-              onPress={setBootedUser} />
+              onPress={setIsBootEnable} />
           </View>
         </Panel>
 

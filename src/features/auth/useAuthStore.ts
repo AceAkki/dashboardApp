@@ -11,7 +11,8 @@ export type userType = {
   username: string;
   userID: string;
   backgroundURL: string;
-  bootedUser:boolean;
+  isAppBooted:boolean;
+  isBootEnable:boolean;
   BootOption: string;
   themeType: "light" | "dark";
   location: { latitude: number; longitude: number };
@@ -40,7 +41,8 @@ const initialState: userType = {
   username: "",
   userID: "",
   backgroundURL: "",
-  bootedUser:false,
+  isAppBooted:false,
+  isBootEnable:false,
   BootOption:defaultBootKey,
   themeType: "light",
   location: { latitude: 0, longitude: 0 },
@@ -62,7 +64,8 @@ interface UserStore extends userType {
     longitude: number,
     userID: string,
   ) => void;
-  setBootedUser:()=> void;
+  setIsAppBooted:()=> void;
+  setIsBootEnable:()=> void;
   updateBootOption: (option:string) => void;
   updateThemeType: () => void;
   updateBackground: (url: string) => void;
@@ -87,7 +90,8 @@ export const useUserStore = create<UserStore>()(
           location: { latitude, longitude },
           userID: userID,
         })),
-      setBootedUser: () => set((state) => ({bootedUser: !state.bootedUser})),
+      setIsAppBooted: () => set((state) => ({isAppBooted: !state.isAppBooted})),
+      setIsBootEnable: () => set((state) => ({isBootEnable: !state.isBootEnable})),
       updateBootOption: (option) => set(()=> ({BootOption:option})),
       updateThemeType: () =>
         set((state) => ({
@@ -107,6 +111,7 @@ export const useUserStore = create<UserStore>()(
     {
       name: userKey,
       storage: createJSONStorage(() => AsyncStorage),
+      partialize:({isAppBooted, ...persistStore}) => ({...persistStore})
     },
   ),
 );
