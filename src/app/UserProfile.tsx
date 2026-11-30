@@ -90,6 +90,7 @@ const UserProfile = () => {
     logOutUser,
     updateUser,
     BootOption,
+    setIsAppBooted,
     isBootEnable,
     setIsBootEnable,
     updateBootOption,
@@ -111,6 +112,7 @@ const UserProfile = () => {
       updateUser: st.updateUser,
       BootOption: st.BootOption,
       updateBootOption: st.updateBootOption,
+      setIsAppBooted:st.setIsAppBooted,
       isBootEnable:st.isBootEnable, 
       setIsBootEnable:st.setIsBootEnable,
       lastBackup:st.lastBackup, 
@@ -530,10 +532,8 @@ const UserProfile = () => {
                   onPress={() => {
                   chooseBackupFolder();
                   }} />
-                  {/* WOrk on this */}
                 <Button variant="secondary" icon="sync-outline" style={s.flex} label={autoBackup ? "Disable ": `Enable`}
                   onPress={setAutoBackup} />
-               
               </ButtonRow>
 
             </Block>
@@ -579,7 +579,10 @@ const UserProfile = () => {
 
           <View style={{ marginTop: spacing.md }}>
             <Button variant="secondary" icon="power-outline" label="Turn OFF Boot"
-              onPress={setIsBootEnable} />
+              onPress={() => {
+                setIsAppBooted();
+                setIsBootEnable();
+              }} />
           </View>
         </Panel>
 
