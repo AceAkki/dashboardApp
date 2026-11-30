@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, } from "react";
 import { useShallow } from "zustand/shallow";
 import {
   Alert,
@@ -9,7 +9,10 @@ import {
   Switch,
   Text,
   View,
+  useWindowDimensions
 } from "react-native";
+import { TabView } from "react-native-tab-view";
+
 import Constants from "expo-constants";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -36,6 +39,10 @@ import InfoRow from "@/components/ctos/InfoRow";
 import StatTile from "@/components/ctos/StatTile";
 import Status from "@/components/ctos/Status";
 import Corners from "@/components/ctos/Corners";
+import TabBar from "@/components/ctos/TabBar";
+
+import ProgressStrips from "@/components/ctos/ProgressStrips"
+
 
 // stores
 import { useUserStore, BackupType } from "@/features/auth/useAuthStore";
@@ -57,8 +64,8 @@ import { usePomodoroStore } from "@/features/pomodoro/hooks/pomodoroStore";
 // functions
 import { getCoords, isGitId, parseCoord } from "@/features/auth/profileFields";
 import { ctosAlert, ctosPrompt } from "@/global/ctosAlert";
-import { DAY, exportToClipboard, exportToFile, importBackup, chooseBackupFolder } from "@/global/backup";
-import { dateFormat } from "@/global/globalFunctions";
+import { DAY, exportToClipboard, exportToFile, importBackup, chooseBackupFolder, isBackupDue, } from "@/global/backup";
+import { dateFormat, calculateDate } from "@/global/globalFunctions";
 import { openExactAlarmSettings } from "@/global/exactAlarm";
 import { APP_TAG } from "@/global/appInfo";
 import { feedback } from "@/hooks/useFeedback";
@@ -299,60 +306,15 @@ const UserProfile = () => {
   const avatar = gitStatData?.avatar_url;
   const bootChanged = bootName !== BootOption;
 
-  return (
-    <CtosScreen nav>
-      <View style={globalStyles.header}>
-        <Text style={globalStyles.sectionLabel}>{`${APP_TAG}Main`}</Text>
-        <View style={[globalStyles.cardHead, { marginTop: 6 }]}>
-          <CtosText style={globalStyles.textHeading}>USER PROFILE</CtosText>
-        </View>
-      </View>
+  const [index, setIndex] = useState(0);
+  const routes = ["Profile", "Backup", "System"].map((tab) => {
+    return { key: tab, label: tab };
+  });
+  const layout = useWindowDimensions();
 
-      <ScrollView
-        contentContainerStyle={{ padding: 18, gap: 18 }}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-      >
-        {/* identity */}
-        <Panel>
-          <View style={s.idRow}>
-            <View style={s.avatar}>
-              {avatar && !avatarFailed ? (
-                <>
-                <Image
-                  source={{ uri: avatar }}
-                  style={s.avatarImg}
-                  onError={() => setAvatarFailed(true)}
-                />
-                <Corners />
-                
-                </>
-              ) : (
-                <Text style={loginStyles.logoTxt}>
-                  {(username.trim()[0] ?? ">").toUpperCase()}
-                </Text>
-              )}
-            </View>
-            <View style={{ flex: 1, gap: 4 }}>
-              <CtosText style={globalStyles.textTitle}>
-                {username || "—"}
-              </CtosText>
-              <Text style={[globalStyles.textSmall, { color: Colors.primary }]}>
-                {userID ? `@${userID}` : "no github id"}
-              </Text>
-              <Text style={globalStyles.textMuted}>
-                v{Constants.expoConfig?.version ?? "1.0.0"}
-              </Text>
-            </View>
-          </View>
-          <View style={s.statRow}>
-            <StatTile label="TASKS" value={tasks.length} />
-            <StatTile label="SNIPPETS" value={snippetCount} />
-            <StatTile label="SESSIONS" value={sessions} />
-          </View>
-        </Panel>
-
-        {/* details */}
+  const Profile = () => {
+    return (
+      <>
         <Panel
           pulseKey={pulse}
           title="Operator"
@@ -436,9 +398,7 @@ const UserProfile = () => {
             </View>
           )}
         </Panel>
-
-        {/* github */}
-        <Panel
+              <Panel
           title="Github"
           right={
             <Status tone={gitStatData ? "ok" : "err"}>
@@ -469,83 +429,139 @@ const UserProfile = () => {
               onPress={gitInvalidate} />
           </View>
         </Panel>
+      </>
+    )
+  }
+  const Backup = () => {
+    const lastBackupTxt = lastBackup ?  dateFormat({ dateString: lastBackup, hasTime: true }) : "NO BACKUP";
+    const calculateBackupDate = () => {
+      const currentDt = (calculateDate("Thu NOV 30 2026 10:09:40 GMT+0530 (India Standard Time)"))
+      const current = Object.values(currentDt).find((k)=> k.value === true);
+      return `${current?.diff} ${current?.msg}`
+    }
 
-        {/* data */}
-        <Panel title="Data & Backup" right={
-            <Status tone={autoBackup ? "ok" : "err"}>
-              {autoBackup ? "ENABLED" : "DISABLED"}
-            </Status>
-          }>
+    return (
+      <>
+        <Panel title="Backup" right={
+          <Status tone={isBackupDue({lastBackup, backupEvery}) ? "ok" : "err"}>
+            {isBackupDue({lastBackup, backupEvery}) ? "SAFE" : "UNSAFE"}
+          </Status>
+        }>
           <View style={{ gap: 8 }}>
-            <Block
-              title="BACKUP"
-              hint="Tasks, snippets, notes, profile and Pomodoro count. Log Out and uninstalling erase them, so keep a copy somewhere safe."
-            >
-              <ButtonRow>
-                <Button icon="download-outline" style={s.flex} label="Export File"
-                  onPress={() => {
-                    exportToFile();
-                    updateLastBackup(new Date().toString());
-                  }} />
-                <Button variant="secondary" label="Copy" doneLabel="Copied" onPress={exportToClipboard} />
-              </ButtonRow>
-              <ButtonRow>
-                <Button icon="push-outline" style={s.flex} label="Import File"
-                  onPress={() => importBackup("file")} />
-                <Button variant="secondary" label="Paste"
-                  onPress={() => importBackup("clipboard")} />
-              </ButtonRow>
-            </Block>
+            <CtosText style={globalStyles.textHeading}>
+             { calculateBackupDate()}
+            </CtosText>
 
-            <Block title="Last_BackUp" hint="Backup Details">
-              <InfoRow
-                label="LAST_BACKUP"
-                value={lastBackup ?  dateFormat({ dateString: lastBackup, hasTime: true }) : "NO BACKUP"}
-              />
-              <InfoRow
-                label="BACKUP_EVERY"
-                value={`${backupEvery / BackupType[currentBackupType]} ${currentBackupType}`}
-              />
-            </Block>
+            <Text style={globalStyles.textCaption}>
+              LAST BACKUP · {lastBackupTxt}
+            </Text>
 
-            <Block title="Update Backup Duration" hint="Backup by either Hour or Day">
+            <ProgressStrips progressData={{stepCount:5, doneCount:2}}/>
 
-               <ButtonRow>
-                <Button icon="hourglass-outline" style={s.flex} label="Hour"
-                  onPress={() => {
-                    updateBackupType("Hour");   
-                    setIsEditingBackup(true);
-                  }} />
-                <Button icon="timer-outline" style={s.flex} label="Day"
-                  onPress={() => {
-                    updateBackupType("Day");   
-                    setIsEditingBackup(true);
-                  }} />
-              </ButtonRow>
+            <Text style={globalStyles.textCaption}>
+              Next due in  {}
+            </Text>
 
-            </Block>
-
-            <Block title="Setup AutoBackup" hint="Auto backup data as per the backup duration">
-
-              <ButtonRow layout="row">
-                <Button icon="cloud-upload-outline" style={s.flex} label="Choose Backup Folder"
-                  onPress={() => {
-                  chooseBackupFolder();
-                  }} />
-                <Button variant="secondary" icon="sync-outline" style={s.flex} label={autoBackup ? "Disable ": `Enable`}
-                  onPress={setAutoBackup} />
-              </ButtonRow>
-
-            </Block>
-          </View>
+              <Block
+                title="BACKUP"
+                hint="Tasks, snippets, notes, profile and Pomodoro count. Log Out and uninstalling erase them, so keep a copy somewhere safe."
+              >
+                <ButtonRow>
+                  <Button icon="download-outline" style={s.flex} label="Export File"
+                    onPress={() => {
+                      exportToFile();
+                      updateLastBackup(new Date().toString());
+                    }} />
+                  <Button variant="secondary" icon="copy-outline" style={s.flex} label="Copy" doneLabel="Copied" onPress={exportToClipboard} />
+                </ButtonRow>
+                <ButtonRow>
+                  <Button icon="push-outline" style={s.flex} label="Import File"
+                    onPress={() => importBackup("file")} />
+                  <Button variant="secondary" icon="clipboard-outline" style={s.flex} label="Paste"
+                    onPress={() => importBackup("clipboard")} />
+                </ButtonRow>
+              </Block>
+            </View>
         </Panel>
 
-        {/* Boot */}
+        <Panel title="Data & Backup" right={
+            <Status tone={autoBackup ? "ok" : "err"}>
+                {autoBackup ? "ENABLED" : "DISABLED"}
+              </Status>
+            }>
+            <View style={{ gap: 8 }}>
+              <Block
+                title="BACKUP"
+                hint="Tasks, snippets, notes, profile and Pomodoro count. Log Out and uninstalling erase them, so keep a copy somewhere safe."
+              >
+                <ButtonRow>
+                  <Button icon="download-outline" style={s.flex} label="Export File"
+                    onPress={() => {
+                      exportToFile();
+                      updateLastBackup(new Date().toString());
+                    }} />
+                  <Button variant="secondary" icon="copy-outline" style={s.flex} label="Copy" doneLabel="Copied" onPress={exportToClipboard} />
+                </ButtonRow>
+                <ButtonRow>
+                  <Button icon="push-outline" style={s.flex} label="Import File"
+                    onPress={() => importBackup("file")} />
+                  <Button variant="secondary" icon="clipboard-outline" style={s.flex} label="Paste"
+                    onPress={() => importBackup("clipboard")} />
+                </ButtonRow>
+              </Block>
+
+              <Block title="Last_BackUp" hint="Backup Details">
+                <InfoRow
+                  label="LAST_BACKUP"
+                  value={lastBackup ?  dateFormat({ dateString: lastBackup, hasTime: true }) : "NO BACKUP"}
+                />
+                <InfoRow
+                  label="BACKUP_EVERY"
+                  value={`${backupEvery / BackupType[currentBackupType]} ${currentBackupType}`}
+                />
+              </Block>
+
+              <Block title="Update Backup Duration" hint="Backup by either Hour or Day">
+                <ButtonRow>
+                  <Button icon="hourglass-outline" style={s.flex} label="Hour"
+                    onPress={() => {
+                      updateBackupType("Hour");   
+                      setIsEditingBackup(true);
+                    }} />
+                  <Button icon="today-outline" style={s.flex} label="Day"
+                    onPress={() => {
+                      updateBackupType("Day");   
+                      setIsEditingBackup(true);
+                    }} />
+                </ButtonRow>
+
+              </Block>
+
+              <Block title="Setup AutoBackup" hint="Auto backup data as per the backup duration">
+                <ButtonRow>
+                  <Button icon="folder-open-outline" style={s.flex} label="Output Dir"
+                    onPress={() => {
+                    chooseBackupFolder();
+                    }} />
+                  <Button variant="secondary" icon={autoBackup ? "close-circle" : "checkmark-outline"} style={s.flex} label={autoBackup ? "Disable ": `Enable`}
+                    onPress={setAutoBackup} />
+                </ButtonRow>
+
+              </Block>
+            </View>
+        </Panel>
+      </>
+
+    )
+  }
+  const System = () => {
+    return (
+      <>
         <Panel
           title="Boot"
           right={
             <Status tone={isBootEnable ? "ok" : "err"}>
-              {isBootEnable ? "ENABLE" : "DISABLE"}
+              {isBootEnable ? "ENABLED" : "DISABLED"}
             </Status>
           }
         >
@@ -578,7 +594,7 @@ const UserProfile = () => {
           </View>
 
           <View style={{ marginTop: spacing.md }}>
-            <Button variant="secondary" icon="power-outline" label="Turn OFF Boot"
+            <Button variant="secondary" icon="power-outline" label={`Turn ${isBootEnable ? "OFF" : "ON"} Boot Screen`}
               onPress={() => {
                 setIsAppBooted();
                 setIsBootEnable();
@@ -658,7 +674,92 @@ const UserProfile = () => {
             </Block>
           </View>
         </Panel>
-      </ScrollView>
+        </>
+    )
+  }
+
+  const scene = (body: React.ReactNode) => (
+    <ScrollView
+      contentContainerStyle={{ padding: 18, gap: 18, paddingBottom: 72 }}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
+      {body}
+    </ScrollView>
+  );
+
+  const renderScene = ({ route }: { route: { key: string } }) => {
+    switch (route.key) {
+      case "Profile": return scene(Profile());
+      case "Backup":  return scene(Backup());
+      default:        return scene(System());
+    }
+  };
+
+  return (
+    <CtosScreen nav>
+      <View style={globalStyles.header}>
+        <Text style={globalStyles.sectionLabel}>{`${APP_TAG}Main`}</Text>
+        <View style={[globalStyles.cardHead, { marginTop: 6 }]}>
+          <CtosText style={globalStyles.textHeading}>USER PROFILE</CtosText>
+        </View>
+      </View>
+
+      <Panel style={{ margin: 18, gap: 18,}}>
+        <View style={s.idRow}>
+            <View style={s.avatar}>
+              {avatar && !avatarFailed ? (
+                <>
+                <Image
+                  source={{ uri: avatar }}
+                  style={s.avatarImg}
+                  onError={() => setAvatarFailed(true)}
+                />
+                <Corners />
+                
+                </>
+              ) : (
+                <Text style={loginStyles.logoTxt}>
+                  {(username.trim()[0] ?? ">").toUpperCase()}
+                </Text>
+              )}
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <CtosText style={globalStyles.textTitle}>
+                {username || "—"}
+              </CtosText>
+              <Text style={[globalStyles.textSmall, { color: Colors.primary }]}>
+                {userID ? `@${userID}` : "no github id"}
+              </Text>
+              <Text style={globalStyles.textMuted}>
+                v{Constants.expoConfig?.version ?? "1.0.0"}
+              </Text>
+            </View>
+        </View>
+        <View style={s.statRow}>
+            <StatTile label="TASKS" value={tasks.length} />
+            <StatTile label="SNIPPETS" value={snippetCount} />
+            <StatTile label="SESSIONS" value={sessions} />
+          </View>
+      </Panel>
+
+      <TabView
+        navigationState={{ index, routes }}
+         lazy
+         renderScene={renderScene}
+         onIndexChange={setIndex}
+         initialLayout={{ width: layout.width }}
+         renderTabBar={(props) => (
+           <View>
+             <TabBar
+               tabs={routes}
+               index={props.navigationState.index}
+               onChange={(i) => props.jumpTo(routes[i].key)}
+             />
+           </View>
+         )}
+         />
+
       {
         isEditingBackup && 
         <BackUpPickerSheet  

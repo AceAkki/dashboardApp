@@ -26,3 +26,4 @@ export const timeText = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())
 /** WED 19 NOV */
 export const dayText = (d: Date) =>
   `${WEEKDAYS_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+
