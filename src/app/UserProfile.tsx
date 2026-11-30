@@ -435,9 +435,19 @@ const UserProfile = () => {
   const Backup = () => {
     const lastBackupTxt = lastBackup ?  dateFormat({ dateString: lastBackup, hasTime: true }) : "NO BACKUP";
 
+    const calculatObjDate = (dataDt:string) => {
+      const currentDt = (calculateDate(dataDt))
+      return Object.values(currentDt).find((k)=> k.value === true);
+    }
+
     const calculateBackupDate = () => {
-      const currentDt = (calculateDate(lastBackup))
-      const current = Object.values(currentDt).find((k)=> k.value === true);
+      const current = calculatObjDate(lastBackup);
+      return `${current?.diff} ${current?.msg}`
+    }
+
+    const calculateNextDue = () => {
+      const dateStr = new Date (new Date(lastBackup).getTime() * backupEvery).toLocaleString();
+      const current = calculatObjDate(dateStr);
       return `${current?.diff} ${current?.msg}`
     }
 
@@ -460,7 +470,7 @@ const UserProfile = () => {
             <ProgressStrips progressData={{stepCount:5, doneCount:2}}/>
 
             <Text style={globalStyles.textCaption}>
-              Next due in  {}
+              Next due in  {lastBackup ? calculateNextDue() : "No Backup"}
             </Text>
 
               <Block
