@@ -1,3 +1,4 @@
+// main packages
 import { useEffect, useState } from "react";
 import { Pressable, Platform, ScrollView, Text, View } from "react-native";
 import { useShallow } from "zustand/shallow";
@@ -5,12 +6,8 @@ import { useRouter } from "expo-router";
 
 import { Colors } from "@/constants/Colors";
 import globalStyles from "@/style/globalStyles";
-import { useUserStore } from "../auth/useAuthStore";
-import {
-  dateFormat,
-  timeOfTheDayGreeting,
-  useOnlineStatus,
-} from "../../global/globalFunctions";
+
+// components
 import TaskSummary from "../tasks/components/TaskSummary";
 import PomodoroCard from "../pomodoro/components/PomodoroCard";
 import WeatherCardContainer from "../weather/components/WeatherCardContainer";
@@ -18,24 +15,36 @@ import GitStats from "../gitStats/GitStats";
 import ServiceStatusPanel from "../devfeed/components/ServiceStatusPanel";
 import StoriesPanel from "../devfeed/components/StoriesPanel";
 import PackageWatchPanel from "../devfeed/components/PackageWatchPanel";
-import { isoWeek } from "../devfeed/utils";
-import Tag from "@/components/ctos/Tag";
-import CtosText from "@/components/CtosText";
-import CtosItem from "@/components/CtosItem";
-import { ctosAlert } from "@/global/ctosAlert";
-
-import { exportToFile, isBackupDue } from "@/global/backup";
-
 import TerminalPanel from "@/features/tools/components/TerminalPanel";
 import FavLinks from "@/features/favLinks/FavLinks";
 import SnippetsPanel from "@/features/tools/components/SnippetsPanel";
 import StandupPanel from "@/features/tools/components/StandupPanel";
 
+// small components
+import Tag from "@/components/ctos/Tag";
+import CtosText from "@/components/CtosText";
+import CtosItem from "@/components/CtosItem";
+import { ctosAlert } from "@/global/ctosAlert";
+
+// hooks
+import { useUserStore } from "../auth/useAuthStore";
 import { useToolsStore } from "../tools/hooks/useToolsStore";
-import { APPS } from "@/global/AppsConfig";
-import { isInstalled } from "@/global/launcher";
 import useNotifications from "@/hooks/useNotifications";
+
+
+// functions
+import {
+  dateFormat,
+  timeOfTheDayGreeting,
+  useOnlineStatus,
+} from "../../global/globalFunctions";
+import { isoWeek } from "../devfeed/utils";
+import { exportToFile, isBackupDue, autoBackupIfDue } from "@/global/backup";
+import { isInstalled } from "@/global/launcher";
 import { askExactAlarmOnce } from "@/global/exactAlarm";
+
+
+import { APPS } from "@/global/AppsConfig";
 import bentoStyles from "./bentoStyles";
 
 const BentoStructure = () => {
@@ -86,6 +95,7 @@ const BentoStructure = () => {
     // asks for backup
     // const last = lastBackup ? new Date(lastBackup).getTime() : 0; // 0 = never backed up
     // const overdue = Number.isNaN(last) || Date.now() - last > backupEvery;
+    autoBackupIfDue();
     const askedRecently = Date.now() - lastReminded < rewindEvery;
     if (isBackupDue({ lastBackup, backupEvery }) && !askedRecently) {
       setLastReminded(Date.now());
@@ -100,6 +110,8 @@ const BentoStructure = () => {
         ],
       );
     }
+    
+
     }, []);
 
   return (
