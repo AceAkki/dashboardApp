@@ -434,8 +434,9 @@ const UserProfile = () => {
   }
   const Backup = () => {
     const lastBackupTxt = lastBackup ?  dateFormat({ dateString: lastBackup, hasTime: true }) : "NO BACKUP";
+
     const calculateBackupDate = () => {
-      const currentDt = (calculateDate("Thu NOV 30 2026 10:09:40 GMT+0530 (India Standard Time)"))
+      const currentDt = (calculateDate(lastBackup))
       const current = Object.values(currentDt).find((k)=> k.value === true);
       return `${current?.diff} ${current?.msg}`
     }
@@ -449,7 +450,7 @@ const UserProfile = () => {
         }>
           <View style={{ gap: 8 }}>
             <CtosText style={globalStyles.textHeading}>
-             { calculateBackupDate()}
+             {lastBackup ? calculateBackupDate() : lastBackupTxt}
             </CtosText>
 
             <Text style={globalStyles.textCaption}>

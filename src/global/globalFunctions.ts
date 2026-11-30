@@ -145,8 +145,6 @@ export const calculateDateMain = {
   },
 }
 
-
-
 export const calculateDate = (d:string) => {
     const date = new Date(d);
     const year = date.getFullYear();
