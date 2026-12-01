@@ -34,8 +34,9 @@ export default function Sheet({
   children,
 }: Props) {
   return (
-    <Modal transparent visible={visible} animationType={animationType} onRequestClose={onClose}  statusBarTranslucent
-  navigationBarTranslucent>
+    <Modal transparent visible={visible} animationType={animationType} onRequestClose={onClose}  
+      statusBarTranslucent
+      navigationBarTranslucent>
       <KeyboardAvoidingView style={styles.root} behavior="padding">
         <Pressable style={[StyleSheet.absoluteFill, backdropBase]} onPress={onClose} accessibilityLabel="Close" />
         <View style={styles.sheet}>
