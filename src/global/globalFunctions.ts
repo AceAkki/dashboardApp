@@ -114,70 +114,37 @@ export function useOnlineStatus() {
   return online;
 }
 
-export type calculateDateType = {
-  cYear:boolean,
-  cMonth:boolean,
-  cDay:boolean,
-  cHour:boolean
-}
-export type calculateDateKeyType = keyof calculateDateType;
 
-export const calculateDateMain = {
-  cYear:{
-    value:false,
-    msg:"Year Ago",
-    diff:0
-  },
-  cMonth:{
-    value:false,
-    msg:"Month Ago",
-    diff:0
-  },
-  cDay:{
-    value:false,
-    msg:"Days Ago",
-    diff:0
-  },
-  cHour:{
-    value:false,
-    msg:"Hours Ago",
-    diff:0
-  },
-}
+export type TimeUnit = "year" | "month" | "day" | "hour" | "minute" | "second";
 
-export const calculateDate = (d:string) => {
-    const date = new Date(d);
-    const year = date.getFullYear();
-    const month = date.getMonth();
-    const day = date.getDate();
-    const hour = date.getHours();
-    
-    const cDate = new Date();
-    const cYear = cDate.getFullYear();
-    const cMonth = cDate.getMonth();
-    const cDay = cDate.getDate();
-    const cHour = cDate.getHours();
+export type RelativeTime = {
+  unit: TimeUnit;
+  diff: number;   // always >= 0
+  msg: string;    // e.g. "3 days ago", "in 2 hours", "just now"
+};
 
-    return (cYear > year) ? {...calculateDateMain, cYear:{
-    ...calculateDateMain.cYear,
-    value:true,
-    diff: cYear - year
-  },}
-      : (cYear === year && cMonth > month) ? {...calculateDateMain, cMonth:{
-    ...calculateDateMain.cMonth,
-    value:true,
-    diff: cMonth - month
-  }}
-      : (cYear === year && cMonth === month && cDay > day) ? {...calculateDateMain, cDay:{
-    ...calculateDateMain.cDay,
-    value:true,
-    diff: cDay - day
-  }}
-      : (cYear === year && cMonth === month && cDay === day && cHour > hour) ? {...calculateDateMain, cHour:{
-    ...calculateDateMain.cHour,
-    value:true,
-    diff: cHour - hour
-  }}
-      : calculateDateMain
+const UNITS: [TimeUnit, number][] = [
+  ["year",   365 * 24 * 60 * 60 * 1000],
+  ["month",   30 * 24 * 60 * 60 * 1000],
+  ["day",          24 * 60 * 60 * 1000],
+  ["hour",              60 * 60 * 1000],
+  ["minute",                 60 * 1000],
+  ["second",                      1000],
+];
 
-}
+const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+export const calculateDate = (d: string | Date, now: Date = new Date()): RelativeTime | null => {
+  const date = new Date(d);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const elapsed = now.getTime() - date.getTime(); // negative = future
+
+  for (const [unit, ms] of UNITS) {
+    const diff = Math.floor(Math.abs(elapsed) / ms);
+    if (diff >= 1) {
+      return { unit, diff, msg: rtf.format(elapsed > 0 ? -diff : diff, unit) };
+    }
+  }
+  return { unit: "second", diff: 0, msg: "just now" };
+};

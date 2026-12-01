@@ -27,5 +27,5 @@ export default function StatTile({
 }
 
 const styles = StyleSheet.create({
-  tile: { flex: 1, paddingVertical: 10, paddingHorizontal: 10, gap: 2 },
+  tile: { flex: 1, paddingVertical: 5, paddingHorizontal: 10, gap: 2 },
 });

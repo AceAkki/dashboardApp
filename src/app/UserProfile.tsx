@@ -18,6 +18,7 @@ import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "@/constants/Colors";
 import globalStyles, {
+  iconSize,
   hudDNG,
   spacing,
   glowDangerBase,
@@ -26,6 +27,7 @@ import globalStyles, {
 // components
 import CtosScreen from "@/components/ctos/CtosScreen";
 import CtosText from "@/components/CtosText";
+import CtosItem from "@/components/CtosItem";
 import Panel from "@/components/ctos/Panel";
 import CtosPressable from "@/components/ctos/CtosPressable";
 import Block from "@/components/ctos/Block";
@@ -109,7 +111,8 @@ const UserProfile = () => {
     updateBackupEvery,
     rewindEvery,
     autoBackup,
-    setAutoBackup
+    setAutoBackup,
+    autoBackupFolder
   } = useUserStore(
     useShallow((st) => ({
       username: st.username,
@@ -130,7 +133,8 @@ const UserProfile = () => {
       updateBackupEvery:st.updateBackupEvery,
       rewindEvery:st.rewindEvery,
       autoBackup:st.autoBackup,
-      setAutoBackup:st.setAutoBackup
+      setAutoBackup:st.setAutoBackup,
+      autoBackupFolder:st.autoBackupFolder
     })),
   );
   const { gitStatData, fetchTime, expiresAt, gitInvalidate } = useGitStore(
@@ -432,25 +436,15 @@ const UserProfile = () => {
       </>
     )
   }
+
+  
   const Backup = () => {
     const lastBackupTxt = lastBackup ?  dateFormat({ dateString: lastBackup, hasTime: true }) : "NO BACKUP";
 
-    const calculatObjDate = (dataDt:string) => {
-      const currentDt = (calculateDate(dataDt))
-      return Object.values(currentDt).find((k)=> k.value === true);
-    }
-
-    const calculateBackupDate = () => {
-      const current = calculatObjDate(lastBackup);
-      return `${current?.diff} ${current?.msg}`
-    }
-
-    const calculateNextDue = () => {
-      const dateStr = new Date (new Date(lastBackup).getTime() * backupEvery).toLocaleString();
-      const current = calculatObjDate(dateStr);
-      return `${current?.diff} ${current?.msg}`
-    }
-
+    const calculateBackupDate = calculateDate(lastBackup);
+    const dateNextDue = new Date (new Date(lastBackup).getTime() + backupEvery).toString();
+    const calculateNextDue = calculateDate(dateNextDue);
+    const folderName = autoBackupFolder ? decodeURIComponent(autoBackupFolder).split(/[:/]/).filter(Boolean).pop() : null;
     return (
       <>
         <Panel title="Backup" right={
@@ -460,199 +454,211 @@ const UserProfile = () => {
         }>
           <View style={{ gap: 8 }}>
             <CtosText style={globalStyles.textHeading}>
-             {lastBackup ? calculateBackupDate() : lastBackupTxt}
+             {calculateBackupDate ? calculateBackupDate.msg : "0"}
             </CtosText>
 
             <Text style={globalStyles.textCaption}>
               LAST BACKUP · {lastBackupTxt}
             </Text>
 
-            <ProgressStrips progressData={{stepCount:5, doneCount:2}}/>
+            <ProgressStrips progressData={{stepCount: Math.floor(backupEvery / BackupType[currentBackupType]), doneCount:calculateBackupDate ? calculateBackupDate.diff :1}}/>
 
-            <Text style={globalStyles.textCaption}>
-              Next due in  {lastBackup ? calculateNextDue() : "No Backup"}
-            </Text>
+            <View style={{flexDirection:"row", justifyContent:"space-between"}}>
+              <Text style={globalStyles.textCaption}>
+                Next due {calculateNextDue ? calculateNextDue.msg : "-"}
+              </Text>
 
-              <Block
-                title="BACKUP"
-                hint="Tasks, snippets, notes, profile and Pomodoro count. Log Out and uninstalling erase them, so keep a copy somewhere safe."
-              >
-                <ButtonRow>
-                  <Button icon="download-outline" style={s.flex} label="Export File"
-                    onPress={() => {
-                      exportToFile();
-                      updateLastBackup(new Date().toString());
-                    }} />
-                  <Button variant="secondary" icon="copy-outline" style={s.flex} label="Copy" doneLabel="Copied" onPress={exportToClipboard} />
-                </ButtonRow>
-                <ButtonRow>
-                  <Button icon="push-outline" style={s.flex} label="Import File"
-                    onPress={() => importBackup("file")} />
-                  <Button variant="secondary" icon="clipboard-outline" style={s.flex} label="Paste"
-                    onPress={() => importBackup("clipboard")} />
-                </ButtonRow>
-              </Block>
+              <Text style={globalStyles.textCaption}>
+                Every {`${backupEvery / BackupType[currentBackupType]} ${currentBackupType}`}
+              </Text>
+            </View>
+                  
+            <ButtonRow>
+              <Button icon="download-outline" style={s.flex} label="Backup Now"
+                onPress={() => {
+                  exportToFile();
+                  updateLastBackup(new Date().toString());
+                }} />              
+            </ButtonRow>
             </View>
         </Panel>
 
-        <Panel title="Data & Backup" right={
+        <Panel title="Backup Options">
+          <ButtonRow style={{gap:10, marginVertical:5}}>
+            <Button  variant="secondary" icon="download-outline" style={s.flex} label="Export File" onPress={()=> {
+              exportToFile();
+              updateLastBackup(new Date().toString());
+              }} />
+              <Button variant="secondary" icon="copy-outline" style={s.flex} label="Copy" doneLabel="Copied"
+                onPress={exportToClipboard} />
+          </ButtonRow>
+
+          <ButtonRow style={{gap:10, marginVertical:5}}>
+            <Button variant="secondary" icon="push-outline" style={s.flex} label="Import File" onPress={()=> importBackup("file")} />
+              <Button variant="secondary" icon="clipboard-outline" style={s.flex} label="Paste" onPress={()=>
+                importBackup("clipboard")} />
+          </ButtonRow>          
+        </Panel>
+
+        <Panel title="Update Backup Duration">
+          <ButtonRow style={{marginVertical:5}}>
+            <Button icon="hourglass-outline" style = { s.flex } label = "Hour"
+          onPress = {() => {
+            updateBackupType("Hour");
+            setIsEditingBackup(true);
+          }} />
+            < Button icon = "today-outline" style = { s.flex } label = "Day"
+          onPress = {() => {
+            updateBackupType("Day");
+            setIsEditingBackup(true);
+          }} />
+            </ButtonRow>
+        </Panel>
+
+        <Panel title="Auto Backup" right={
             <Status tone={autoBackup ? "ok" : "err"}>
                 {autoBackup ? "ENABLED" : "DISABLED"}
               </Status>
             }>
-            <View style={{ gap: 8 }}>
-              <Block
-                title="BACKUP"
-                hint="Tasks, snippets, notes, profile and Pomodoro count. Log Out and uninstalling erase them, so keep a copy somewhere safe."
-              >
-                <ButtonRow>
-                  <Button icon="download-outline" style={s.flex} label="Export File"
-                    onPress={() => {
-                      exportToFile();
-                      updateLastBackup(new Date().toString());
-                    }} />
-                  <Button variant="secondary" icon="copy-outline" style={s.flex} label="Copy" doneLabel="Copied" onPress={exportToClipboard} />
-                </ButtonRow>
-                <ButtonRow>
-                  <Button icon="push-outline" style={s.flex} label="Import File"
-                    onPress={() => importBackup("file")} />
-                  <Button variant="secondary" icon="clipboard-outline" style={s.flex} label="Paste"
-                    onPress={() => importBackup("clipboard")} />
-                </ButtonRow>
-              </Block>
+          <View style={{ gap: 8 }}>
+            <InfoRow  label="Auto Backup"
+              right={
+                <Switch
+                 value={autoBackup}
+                 onValueChange={() => {
+                   if (!autoBackup && !autoBackupFolder) { chooseBackupFolder(); return; }
+                   setAutoBackup();
+                   feedback.tap(); 
+                 }}
+                 trackColor={{ false: Colors.secondary, true: "#00E5FF55" }}
+                 thumbColor={autoBackup ? Colors.primary : Colors.textMuted}
+                 accessibilityLabel="Auto Backup"
+               />
+         
+              }>
+            </InfoRow>
 
-              <Block title="Last_BackUp" hint="Backup Details">
-                <InfoRow
-                  label="LAST_BACKUP"
-                  value={lastBackup ?  dateFormat({ dateString: lastBackup, hasTime: true }) : "NO BACKUP"}
-                />
-                <InfoRow
-                  label="BACKUP_EVERY"
-                  value={`${backupEvery / BackupType[currentBackupType]} ${currentBackupType}`}
-                />
-              </Block>
+            <InfoRow
+                label="BACKUP_FOLDER"
+                left={
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 }}>
+                    <Ionicons name="folder-open-outline" size={iconSize.sm + 1} color={Colors.primary} />
+                    <Text style={globalStyles.cardTitle} numberOfLines={1}>
+                      {folderName ?? "NOT SET"}
+                    </Text>
+                  </View>
+                }
+                right={
+                 <Button
+                    variant="secondary"
+                    size="sm"
+                    label={autoBackupFolder ? "Change" : "Choose"}
+                    onPress={() => chooseBackupFolder()}
+                  />
+                }
+              />  
 
-              <Block title="Update Backup Duration" hint="Backup by either Hour or Day">
-                <ButtonRow>
-                  <Button icon="hourglass-outline" style={s.flex} label="Hour"
-                    onPress={() => {
-                      updateBackupType("Hour");   
-                      setIsEditingBackup(true);
-                    }} />
-                  <Button icon="today-outline" style={s.flex} label="Day"
-                    onPress={() => {
-                      updateBackupType("Day");   
-                      setIsEditingBackup(true);
-                    }} />
-                </ButtonRow>
-
-              </Block>
-
-              <Block title="Setup AutoBackup" hint="Auto backup data as per the backup duration">
-                <ButtonRow>
-                  <Button icon="folder-open-outline" style={s.flex} label="Output Dir"
-                    onPress={() => {
-                    chooseBackupFolder();
-                    }} />
-                  <Button variant="secondary" icon={autoBackup ? "close-circle" : "checkmark-outline"} style={s.flex} label={autoBackup ? "Disable ": `Enable`}
-                    onPress={setAutoBackup} />
-                </ButtonRow>
-
-              </Block>
-            </View>
+              <Text style={globalStyles.textCaption}>
+                Saves the File when due
+              </Text>            
+          </View>
         </Panel>
       </>
 
     )
   }
+
   const System = () => {
     return (
       <>
-        <Panel
-          title="Boot"
-          right={
-            <Status tone={isBootEnable ? "ok" : "err"}>
-              {isBootEnable ? "ENABLED" : "DISABLED"}
-            </Status>
-          }
-        >
-          <View style={{ gap: 6 }}>
-            <Block title="BOOT_SCREEN">
-              <ChipRow>
-                {Object.keys(bootMap).map((key) => (
-                  <Chip
-                    key={key}
-                    label={key}
-                    selected={bootName === key}
-                    onPress={() => setBootName(key)}
-                  />
-                ))}
-              </ChipRow>
+      <Panel
+        title="Boot"
+        right={
+          <Status tone={isBootEnable ? "ok" : "err"}>
+            {isBootEnable ? "ENABLED" : "DISABLED"}
+          </Status>
+        }
+      >
+        <View style={{ gap: 8 }}>
+          <InfoRow label="ACTIVE_SCREEN" value={BootOption} />
 
-              <ButtonRow>
-                {bootChanged ? (
-                  <Button label="Use this boot screen"
-                    onPress={() => {
-                  updateBootOption(bootName);
-                  feedback.success("BOOT SCREEN SET");
-                }} />
+          <Block title="BOOT_SCREEN">
+            <ChipRow>
+              {Object.keys(bootMap).map((key) => (
+                <Chip
+                  key={key}
+                  label={key}
+                  selected={bootName === key}
+                  onPress={() => setBootName(key)}
+                />
+              ))}
+            </ChipRow>
+          </Block>
 
-                ) : (
-                  <Text style={globalStyles.textMuted}>ACTIVE: {BootOption}</Text>
-                )}
-              </ButtonRow>
-            </Block>
-          </View>
-
-          <View style={{ marginTop: spacing.md }}>
-            <Button variant="secondary" icon="power-outline" label={`Turn ${isBootEnable ? "OFF" : "ON"} Boot Screen`}
+        {bootChanged ? (
+          <CtosItem baseDelay={0}>
+            <Button
+              label="Use this boot screen"
               onPress={() => {
-                setIsAppBooted();
-                setIsBootEnable();
-              }} />
-          </View>
-        </Panel>
+                updateBootOption(bootName);
+                feedback.success("BOOT SCREEN SET");
+              }}
+            />
+          </CtosItem>
+        ) : null}
+
+          <Button
+            variant="secondary"
+            icon="power-outline"
+            label={`Turn ${isBootEnable ? "OFF" : "ON"} boot screen`}
+            onPress={() => {
+              setIsAppBooted();
+              setIsBootEnable();
+            }}
+          />
+        </View>
+      </Panel>
 
         {/* feedback */}
-        <Panel title="Feedback">
-          <Block
-            title="HAPTICS"
-            hint="Short vibrations on taps and results. Turn it off to save battery."
-          >
-            <View style={s.switchRow}>
-              <Text style={globalStyles.textSmall}>{haptics ? "ON" : "OFF"}</Text>
-              <Switch
-                value={haptics}
-                onValueChange={(on) => {
-                  setHaptics(on);
-                  if (on) feedback.tap(); // a sample, so you feel what it does
-                }}
-                trackColor={{ false: Colors.secondary, true: "#00E5FF55" }}
-                thumbColor={haptics ? Colors.primary : Colors.textMuted}
-                accessibilityLabel="Haptics"
+        <Panel title="feedback">
+          <InfoRow label="HAPTICS" right={ 
+            <Switch value={haptics} onValueChange={(on)=> {
+              setHaptics(on);
+              if (on) feedback.tap(); // a sample, so you feel what it does
+              }}
+              trackColor={{ false: Colors.secondary, true: "#00E5FF55" }}
+              thumbColor={haptics ? Colors.primary : Colors.textMuted}
+              accessibilityLabel="Haptics"
               />
-            </View>
-          </Block>
+            }
+          />
         </Panel>
 
         {/* system */}
         {hasAlarmSetting ? (
           <Panel title="Reminders">
-            <Hint>
-              Allow "Alarms & reminders" so task reminders arrive on the minute,
-              not a few minutes late.
-            </Hint>
-            <View style={{ marginTop: spacing.md }}>
+            <View style={{ gap: 8 }}>
+              <Hint>
+                Allow "Alarms & reminders" so task reminders arrive on the minute,
+                not a few minutes late.
+              </Hint>
+
               <ButtonRow>
-                <Button variant="secondary" style={s.flex} label="Open Settings"
-                  onPress={() => openExactAlarmSettings()} />
-                <Button variant="secondary" style={s.flex} label="Test"
-                  onPress={async () => {
-                    await notify({
-                      title: "Test",
-                      body: "Testing notification",
-                    });
-                  }} />
+                <Button
+                  variant="secondary"
+                  icon="settings-outline"
+                  style={s.flex}
+                  label="Open Settings"
+                  onPress={() => openExactAlarmSettings()}
+                />
+                <Button
+                  variant="secondary"
+                  icon="notifications-outline"
+                  style={s.flex}
+                  label="Test"
+                  doneLabel="Sent"
+                  onPress={() => notify({ title: "Test", body: "Testing notification" })}
+                />
               </ButtonRow>
             </View>
           </Panel>
@@ -691,7 +697,7 @@ const UserProfile = () => {
 
   const scene = (body: React.ReactNode) => (
     <ScrollView
-      contentContainerStyle={{ padding: 18, gap: 18, paddingBottom: 72 }}
+      contentContainerStyle={{ paddingTop: 5, paddingHorizontal:18, gap: 18, paddingBottom: 72 }}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
@@ -716,7 +722,7 @@ const UserProfile = () => {
         </View>
       </View>
 
-      <Panel style={{ margin: 18, gap: 18,}}>
+      <Panel style={{ margin: 18, gap: 10,}}>
         <View style={s.idRow}>
             <View style={s.avatar}>
               {avatar && !avatarFailed ? (
@@ -787,10 +793,10 @@ const UserProfile = () => {
 export default UserProfile;
 
 const s = StyleSheet.create({
-  idRow: { flexDirection: "row", alignItems: "center", gap: 14 },
+  idRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   avatar: {
-    width: 100,
-    height: 100,
+    width: 60,
+    height: 60,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
@@ -799,7 +805,7 @@ const s = StyleSheet.create({
     overflow: "hidden",
   },
   avatarImg: { width: "100%", height: "100%" },
-  statRow: { flexDirection: "row", gap: 8, marginTop: spacing.lg },
+  statRow: { flexDirection: "row", gap: 8},
   flex: { flex: 1 },
   pair: { flexDirection: "row", gap: 10 },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
