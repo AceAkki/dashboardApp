@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Clipboard from "expo-clipboard";
 import NetInfo from "@react-native-community/netinfo";
 
+
 import { useRouter } from "expo-router";
 import { userKey } from "./storageKeys";
 
@@ -132,7 +133,7 @@ const UNITS: [TimeUnit, number][] = [
   ["second",                      1000],
 ];
 
-const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+// const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 export const calculateDate = (d: string | Date, now: Date = new Date()): RelativeTime | null => {
   const date = new Date(d);
@@ -143,7 +144,8 @@ export const calculateDate = (d: string | Date, now: Date = new Date()): Relativ
   for (const [unit, ms] of UNITS) {
     const diff = Math.floor(Math.abs(elapsed) / ms);
     if (diff >= 1) {
-      return { unit, diff, msg: rtf.format(elapsed > 0 ? -diff : diff, unit) };
+      // return { unit, diff, msg: rtf.format(elapsed > 0 ? -diff : diff, unit) };
+      return { unit, diff, msg: elapsed > 0 ? `${diff} ${unit}${diff === 1 ? "" : "s"} ago` : `in ${diff} ${unit}${diff === 1 ? "" : "s"}` };
     }
   }
   return { unit: "second", diff: 0, msg: "just now" };

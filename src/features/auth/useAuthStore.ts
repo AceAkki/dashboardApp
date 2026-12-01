@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 
 import {defaultBootKey} from "@/global/bootMap";
-import {HOUR, DAY} from "@/global/backup";
+import {HOUR, DAY} from "@/global/appInfo";
 import { userKey } from "../../global/storageKeys";
 
 export type userType = {

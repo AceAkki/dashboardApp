@@ -66,7 +66,7 @@ import { usePomodoroStore } from "@/features/pomodoro/hooks/pomodoroStore";
 // functions
 import { getCoords, isGitId, parseCoord } from "@/features/auth/profileFields";
 import { ctosAlert, ctosPrompt } from "@/global/ctosAlert";
-import { DAY, exportToClipboard, exportToFile, importBackup, chooseBackupFolder, isBackupDue, } from "@/global/backup";
+import { exportToClipboard, exportToFile, importBackup, chooseBackupFolder, isBackupDue, } from "@/global/backup";
 import { dateFormat, calculateDate } from "@/global/globalFunctions";
 import { openExactAlarmSettings } from "@/global/exactAlarm";
 import { APP_TAG } from "@/global/appInfo";
