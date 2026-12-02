@@ -44,7 +44,7 @@ export default function MenuItem({
   );
 }
 
-const styles = StyleSheet.create({
+export const styles = StyleSheet.create({
   item: {
     ...insetBase,
     paddingVertical: spacing.sm,
