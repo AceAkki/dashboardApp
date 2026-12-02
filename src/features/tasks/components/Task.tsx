@@ -43,6 +43,7 @@ const Task = ({ taskTxt, showType = true }: Props) => {
           ) : null}
         </View>
 
+        // only making this pressable will do
         <Text style={[taskStyles.taskTxt, done && taskStyles.taskTxtDone]}>
           {taskTxt.taskName}
         </Text>
