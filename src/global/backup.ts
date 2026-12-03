@@ -450,7 +450,7 @@ export async function importBackup(source: "file" | "clipboard") {
             feedback.success("BACKUP RESTORED");
             ctosAlert("Restored", `${counts(n.tasks, n.snippets)} restored.`);
           },
-                },
+        },
       ],
     );
   } catch (e) {
