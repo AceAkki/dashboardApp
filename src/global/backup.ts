@@ -367,8 +367,10 @@ export async function exportToFile() {
     useUserStore.getState().updateLastBackup(b.exportedAt);
     feedback.success("BACKUP SAVED");
     ctosAlert("Backup saved", `${summary(b)} saved as ${file.name}.`);
+    return true;
   } catch (e) {
     if (!cancelled(e)) fail("Couldn't save the backup", e);
+    return false;
   }
 }
 
@@ -435,12 +437,20 @@ export async function importBackup(source: "file" | "clipboard") {
         {
           text: "Replace",
           style: "destructive",
-          onPress: () => {
+          onPress: async () => {
+            // copy of what's on the phone now, so a wrong import can be undone
+            const { autoBackupFolder } = useUserStore.getState();
+            let saved = false;
+            if (autoBackupFolder) {
+              try { saveBackupTo(autoBackupFolder); saved = true; } catch {}
+            }
+            if (!saved) saved = await exportToFile();
+            if (!saved) return; // no safety copy, so nothing is overwritten
             const n = applyBackup(backup, "replace");
             feedback.success("BACKUP RESTORED");
             ctosAlert("Restored", `${counts(n.tasks, n.snippets)} restored.`);
           },
-        },
+                },
       ],
     );
   } catch (e) {
