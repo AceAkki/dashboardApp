@@ -42,6 +42,13 @@ export const glowBase = {
   shadowOffset: { width: 0, height: 0 },
 } as const;
 
+export const glowSuccessBase = {
+  shadowColor: Colors.success,
+  shadowOpacity: 0.35,
+  shadowRadius: 10,
+  shadowOffset: { width: 0, height: 0 },
+} as const;
+
 export const glowDangerBase = {
   shadowColor: Colors.danger,
   shadowOpacity: 0.35,
@@ -379,7 +386,7 @@ export const sheetBase = {
 } as const;
 
 // ── buttons ──────────────────────────────────────────────────────────────────
-export type ButtonVariant = "primary" | "secondary" | "danger" | "dangerLine" | "text";
+export type ButtonVariant = "primary" | "secondary" | "success" | "danger" | "dangerLine" | "text";
 export type ButtonSize = "md" | "sm";
 
 const btnShell = {
@@ -405,6 +412,11 @@ export const buttonLook: Record<
     box: { ...btnShell, backgroundColor: Colors.secondarySoft, borderColor: hud.edge },
     pressed: { backgroundColor: Colors.primarySoft, borderColor: Colors.primary },
     textColor: Colors.textPrimary,
+  },
+  success: {
+    box: { ...btnShell, backgroundColor: Colors.success, borderColor: Colors.success, ...glowSuccessBase },
+    pressed: { opacity: 0.8 },
+    textColor: Colors.textOnPrimary,
   },
   danger: {
     box: { ...btnShell, backgroundColor: Colors.danger, borderColor: Colors.danger, ...glowDangerBase },

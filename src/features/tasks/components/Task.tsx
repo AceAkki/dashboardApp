@@ -1,5 +1,7 @@
 import { Text, View } from "react-native";
-
+import { useState } from "react";
+import CtosPressable from "@/components/ctos/CtosPressable";
+import TaskDetailSheet from "./TaskDetailsSheet";
 import { Colors } from "@/constants/Colors";
 import Reveal from "@/components/ctos/Reveal";
 import IconButton from "@/components/ctos/IconButton";
@@ -25,15 +27,37 @@ type Props = TaskType & {
 
 const Task = ({ taskTxt, showType = true }: Props) => {
   const setOpenTask = useTaskStore((state) => state.setOpenTask);
+  const setTaskID = useTaskStore((s) => s.setTaskID);
+  const toggleEditMode = useTaskStore((s) => s.toggleEditMode);
+  const [viewing, setViewing] = useState(false);
+
   const kind = taskKindOf(taskTxt.type);
   const { taskColor: color, taskGlyph } = taskMain[kind];
   const done = isFinished(kind);
   const due = done ? null : formatDue(taskTxt.remindTime, Date.now(), taskTxt.repeat);
-
+  
+  const editFromSheet = () => {
+    setViewing(false);
+    setTaskID(taskTxt.id);
+    // only ever turns edit mode ON, same as the options menu
+    if (!useTaskStore.getState().isEditMode) toggleEditMode();
+  };
   return (
     <Reveal id={taskTxt.id} stays={!!showType}>
+      {viewing ? (
+      <TaskDetailSheet
+        task={taskTxt}
+        onClose={() => setViewing(false)}
+        onEdit={editFromSheet}
+      />
+    ) : null}
     <View style={[taskStyles.taskWrap, { borderLeftColor: color }]}>
-      <View style={taskStyles.taskBody}>
+      <CtosPressable  
+          style={taskStyles.taskBody}
+          haptic="select"
+          onPress={() => setViewing(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`View ${taskTxt.taskName}`}>
         <View style={taskStyles.metaRow}>
           <Text style={text.caption}>{taskCode(taskTxt.id)}</Text>
           {showType ? (
@@ -43,7 +67,6 @@ const Task = ({ taskTxt, showType = true }: Props) => {
           ) : null}
         </View>
 
-        // only making this pressable will do
         <Text style={[taskStyles.taskTxt, done && taskStyles.taskTxtDone]}>
           {taskTxt.taskName}
         </Text>
@@ -74,7 +97,7 @@ const Task = ({ taskTxt, showType = true }: Props) => {
             ) : null}
           </View>
         ) : null}
-      </View>
+      </CtosPressable>
 
       <IconButton
         icon="options-outline"
