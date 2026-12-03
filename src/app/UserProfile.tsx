@@ -445,11 +445,12 @@ const UserProfile = () => {
     const dateNextDue = new Date (new Date(lastBackup).getTime() + backupEvery).toString();
     const calculateNextDue = calculateDate(dateNextDue);
     const folderName = autoBackupFolder ? decodeURIComponent(autoBackupFolder).split(/[:/]/).filter(Boolean).pop() : null;
+    const isDue = isBackupDue({lastBackup, backupEvery});
     return (
       <>
         <Panel title="Backup" right={
-          <Status tone={isBackupDue({lastBackup, backupEvery}) ? "ok" : "err"}>
-            {isBackupDue({lastBackup, backupEvery}) ? "SAFE" : "UNSAFE"}
+          <Status tone={isDue ? "ok" : "err"}>
+            {isDue ? "BACKUP DUE" : "SAFE"}
           </Status>
         }>
           <View style={{ gap: 8 }}>
@@ -461,7 +462,10 @@ const UserProfile = () => {
               LAST BACKUP · {lastBackupTxt}
             </Text>
 
-            <ProgressStrips progressData={{stepCount: Math.floor(backupEvery / BackupType[currentBackupType]), doneCount:calculateBackupDate ? calculateBackupDate.diff :1}}/>
+            <ProgressStrips progressData={{stepCount: Math.floor(backupEvery / BackupType[currentBackupType]), doneCount:lastBackup
+                ? Math.min(Math.floor(backupEvery / BackupType[currentBackupType]),
+                Math.floor((Date.now() - new Date(lastBackup).getTime()) / BackupType[currentBackupType]))
+                 : 0 }}/>
 
             <View style={{flexDirection:"row", justifyContent:"space-between"}}>
               <Text style={globalStyles.textCaption}>
@@ -475,20 +479,14 @@ const UserProfile = () => {
                   
             <ButtonRow>
               <Button icon="download-outline" style={s.flex} label="Backup Now"
-                onPress={() => {
-                  exportToFile();
-                  updateLastBackup(new Date().toString());
-                }} />              
+                onPress={exportToFile} />              
             </ButtonRow>
             </View>
         </Panel>
 
         <Panel title="Backup Options">
           <ButtonRow style={{gap:10, marginVertical:5}}>
-            <Button  variant="secondary" icon="download-outline" style={s.flex} label="Export File" onPress={()=> {
-              exportToFile();
-              updateLastBackup(new Date().toString());
-              }} />
+            <Button  variant="secondary" icon="download-outline" style={s.flex} label="Export File" onPress={exportToFile} />
               <Button variant="secondary" icon="copy-outline" style={s.flex} label="Copy" doneLabel="Copied"
                 onPress={exportToClipboard} />
           </ButtonRow>

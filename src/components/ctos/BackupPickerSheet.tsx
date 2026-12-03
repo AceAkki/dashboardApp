@@ -17,7 +17,7 @@ type Props = {
 };
 
 export default function BackUpPickerSheet({onCancel, onSet }: Props) {
-  const [newBackup, setnewBackup] = useState(0);
+  const [newBackup, setnewBackup] = useState(1);
   
   return (
     <Sheet title="PICK Backup Time" onClose={onCancel}>
@@ -45,7 +45,7 @@ export default function BackUpPickerSheet({onCancel, onSet }: Props) {
         />
         <Button
           label="Set time"
-          onPress={() => onSet(newBackup)}
+          onPress={() => onSet(Math.max(1, newBackup))}
           style={styles.flex}
         />
       </ButtonRow>

@@ -97,7 +97,7 @@ const BentoStructure = () => {
     // const overdue = Number.isNaN(last) || Date.now() - last > backupEvery;
     autoBackupIfDue();
     const askedRecently = Date.now() - lastReminded < rewindEvery;
-    if (isBackupDue({ lastBackup, backupEvery }) && !askedRecently) {
+    if (!autoBackup && isBackupDue({ lastBackup, backupEvery }) && !askedRecently) {
       setLastReminded(Date.now());
       ctosAlert(
         "Back up your data",

@@ -10,6 +10,9 @@ import Sheet from "@/components/ctos/Sheet";
 import CtosText from "@/components/CtosText";
 import globalStyles from "@/style/globalStyles";
 
+import { leaveThen } from "@/global/motion";
+import { feedback } from "@/hooks/useFeedback";
+import { UNDO_ACTION } from "../hooks/useOptions";
 import { useTaskStore } from "../hooks/useTasksStore";
 import useOptions from "../hooks/useOptions";
 import { isFinished, taskTypesArr, taskCode, taskKindOf, taskMain } from "../taskTypeUtils";
@@ -80,7 +83,11 @@ export default function TaskDetailsSheet({ task, onClose, onEdit }: Props) {
           newArr.map((type)=> {
             const {taskGlyph:currentGlyph, taskDefault, taskFinished} = taskMain[type]
             return (
-              <Button key={type} label={`${currentGlyph} ${type}`} variant={taskDefault ? "primary" : taskFinished ? "success" : "danger" } style={ {flex: 1 }} onPress={() => useTaskStore.getState().moveTask({ id: task.id, currentType, targetType:type })}  />
+              <Button key={type} label={`${currentGlyph} ${type}`} variant={taskDefault ? "primary" : taskFinished ? "success" : "danger" } style={ {flex: 1 }} onPress={() => {
+                  onClose();
+                  leaveThen(task.id, () => useTaskStore.getState().moveTask({ id: task.id, currentType, targetType: type }), "move");
+                  feedback.success(`MOVED TO ${type.toUpperCase()}`, UNDO_ACTION);
+              }}  />
             )
           })
         }

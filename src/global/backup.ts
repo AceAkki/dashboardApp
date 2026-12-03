@@ -364,6 +364,7 @@ export async function exportToFile() {
       "application/json",
     );
     file.write(JSON.stringify(b, null, 2));
+    useUserStore.getState().updateLastBackup(b.exportedAt);
     feedback.success("BACKUP SAVED");
     ctosAlert("Backup saved", `${summary(b)} saved as ${file.name}.`);
   } catch (e) {
