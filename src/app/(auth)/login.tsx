@@ -22,6 +22,8 @@ import loginStyles from "@/features/auth/loginStyles";
 import { getCoords, isGitId, parseCoord } from "@/features/auth/profileFields";
 import { appName } from "@/global/appInfo";
 
+import {importBackup} from "@/global/backup";
+
 // The logo shown above the form. Set it to null to show the ">_" text instead.
 // (A missing file is a build error, so it can't be "detected" while the app runs.)
 const LOGO: ImageSourcePropType | null = require("../../../assets/images/icon.png");
@@ -179,6 +181,10 @@ export default function Login() {
 
             <Button label="Initialize" onPress={onSubmit} />
           </View>
+        </Panel>
+
+        <Panel title="Load Operator Data">
+            <Button label="Import From File" onPress={()=> importBackup("file")} />
         </Panel>
 
         <View style={loginStyles.footer}>
