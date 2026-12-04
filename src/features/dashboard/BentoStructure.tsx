@@ -154,6 +154,9 @@ const BentoStructure = () => {
           </Text>
         </View>
 
+
+        {/* Search feature */}
+
         <CtosItem index={0}>
           <TerminalPanel />
         </CtosItem>
