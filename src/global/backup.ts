@@ -438,7 +438,7 @@ export async function importBackup(source: "file" | "clipboard") {
           text: "Replace",
           style: "destructive",
           onPress: async () => {
-            // copy of what's on the phone now, so a wrong import can be undone
+            // copy of what's on the phone now, so a wrong import can be undone making it secure
             const { autoBackupFolder } = useUserStore.getState();
             let saved = false;
             if (autoBackupFolder) {
