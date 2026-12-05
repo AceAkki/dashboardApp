@@ -444,11 +444,12 @@ const UserProfile = () => {
     const calculateNextDue = calculateDate(dateNextDue);
     const folderName = autoBackupFolder ? decodeURIComponent(autoBackupFolder).split(/[:/]/).filter(Boolean).pop() : null;
     const isDue = isBackupDue({lastBackup, backupEvery});
+    
     return (
       <>
         <Panel title="Backup" right={
-          <Status tone={isDue ? "ok" : "err"}>
-            {isDue ? "BACKUP DUE" : "SAFE"}
+          <Status tone={!isDue ? "ok" : "err"}>
+            {!isDue ? "SAFE" : "BACKUP DUE"}
           </Status>
         }>
           <View style={{ gap: 8 }}>
