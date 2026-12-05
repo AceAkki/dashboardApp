@@ -66,7 +66,7 @@ import { usePomodoroStore } from "@/features/pomodoro/hooks/pomodoroStore";
 // functions
 import { getCoords, isGitId, parseCoord } from "@/features/auth/profileFields";
 import { ctosAlert, ctosPrompt } from "@/global/ctosAlert";
-import { exportToClipboard, exportToFile, importBackup, chooseBackupFolder, isBackupDue, } from "@/global/backup";
+import { exportToClipboard, exportToFile, importBackup, chooseBackupFolder, isBackupDue, restoreLatestBackup } from "@/global/backup";
 import { dateFormat, calculateDate } from "@/global/globalFunctions";
 import { openExactAlarmSettings } from "@/global/exactAlarm";
 import { APP_TAG } from "@/global/appInfo";
@@ -480,6 +480,18 @@ const UserProfile = () => {
               <Button icon="download-outline" style={s.flex} label="Backup Now"
                 onPress={exportToFile} />              
             </ButtonRow>
+
+            {autoBackupFolder ? (
+              <ButtonRow style={{ gap: 10, marginVertical: 5 }}>
+                <Button
+                  variant="secondary"
+                  icon="time-outline"
+                  style={s.flex}
+                  label="Restore latest"
+                  onPress={restoreLatestBackup}
+                />
+              </ButtonRow>
+            ) : null}
             </View>
         </Panel>
 

@@ -399,13 +399,67 @@ async function readFile(): Promise<string | null> {
   return file.text();
 }
 
-export async function importBackup(source: "file" | "clipboard") {
-  try {
-    const raw =
-      source === "file" ? await readFile() : await Clipboard.getStringAsync();
-    if (raw === null) return; // picker closed
-    if (!raw.trim()) throw new Error("The clipboard is empty.");
+// export async function importBackup(source: "file" | "clipboard") {
+//   try {
+//     const raw =
+//       source === "file" ? await readFile() : await Clipboard.getStringAsync();
+//     if (raw === null) return; // picker closed
+//     if (!raw.trim()) throw new Error("The clipboard is empty.");
 
+//     const res = parseBackup(raw);
+//     if (!res.ok) {
+//       feedback.error("NOT A VALID BACKUP");
+//       ctosAlert("Can't import", res.error);
+//       return;
+//     }
+
+//     const { backup, skipped } = res;
+//     const when = backup.exportedAt
+//       ? new Date(backup.exportedAt).toLocaleDateString()
+//       : "unknown date";
+//     const note =
+//       skipped > 0
+//         ? `\n${skipped} damaged item${skipped === 1 ? "" : "s"} will be skipped.`
+//         : "";
+//     ctosAlert(
+//       "Import backup?",
+//       `${summary(backup)}, saved ${when}.${note}\n\nMerge adds what's missing and keeps everything you have. Replace overwrites your tasks, snippets, notes, profile and Pomodoro count.`,
+//       [
+//         { text: "Cancel", style: "cancel" },
+//         {
+//           text: "Merge",
+//           onPress: () => {
+//             const n = applyBackup(backup, "merge");
+//             feedback.success("BACKUP MERGED");
+//             ctosAlert("Merged", `Added ${counts(n.tasks, n.snippets)}.`);
+//           },
+//         },
+//         {
+//           text: "Replace",
+//           style: "destructive",
+//           onPress: async () => {
+//             // copy of what's on the phone now, so a wrong import can be undone making it secure
+//             const { autoBackupFolder } = useUserStore.getState();
+//             let saved = false;
+//             if (autoBackupFolder) {
+//               try { saveBackupTo(autoBackupFolder); saved = true; } catch {}
+//             }
+//             if (!saved) saved = await exportToFile();
+//             if (!saved) return; // no safety copy, so nothing is overwritten
+//             const n = applyBackup(backup, "replace");
+//             feedback.success("BACKUP RESTORED");
+//             ctosAlert("Restored", `${counts(n.tasks, n.snippets)} restored.`);
+//           },
+//         },
+//       ],
+//     );
+//   } catch (e) {
+//     if (!cancelled(e)) fail("Couldn't import the backup", e);
+//   }
+// }
+
+export function confirmImport(raw: string) {
+  try {
     const res = parseBackup(raw);
     if (!res.ok) {
       feedback.error("NOT A VALID BACKUP");
@@ -438,7 +492,7 @@ export async function importBackup(source: "file" | "clipboard") {
           text: "Replace",
           style: "destructive",
           onPress: async () => {
-            // copy of what's on the phone now, so a wrong import can be undone making it secure
+            // copy of what's on the phone now, so a wrong import can be undone
             const { autoBackupFolder } = useUserStore.getState();
             let saved = false;
             if (autoBackupFolder) {
@@ -454,6 +508,41 @@ export async function importBackup(source: "file" | "clipboard") {
       ],
     );
   } catch (e) {
+    fail("Couldn't import the backup", e);
+  }
+}
+
+export async function importBackup(source: "file" | "clipboard") {
+  try {
+    const raw =
+      source === "file" ? await readFile() : await Clipboard.getStringAsync();
+    if (raw === null) return; // picker closed
+    if (!raw.trim()) throw new Error("The clipboard is empty.");
+    confirmImport(raw);
+  } catch (e) {
     if (!cancelled(e)) fail("Couldn't import the backup", e);
+  }
+}
+
+export async function restoreLatestBackup() {
+  const { autoBackupFolder } = useUserStore.getState();
+  if (!autoBackupFolder) {
+    ctosAlert("No backup folder", "Choose a backup folder first.");
+    return;
+  }
+  try {
+    const files = new Directory(autoBackupFolder)
+      .list()
+      .filter((f): f is File => f instanceof File && /^terminaldeck-backup-.*\.json$/.test(f.name))
+      .sort((a, b) => b.name.localeCompare(a.name)); // newest first: the names hold the date and time
+    if (!files.length) {
+      ctosAlert("Nothing to restore", "No backup files in that folder yet.");
+      return;
+    }
+    const raw = await files[0].text();
+    if (raw.length > MAX_BYTES) throw new Error("That file is too big to be a backup.");
+    confirmImport(raw);
+  } catch (e) {
+    fail("Couldn't read the backup folder", e);
   }
 }
