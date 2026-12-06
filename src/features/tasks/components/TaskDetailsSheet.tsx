@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import Block from "@/components/ctos/Block";
 import Button from "@/components/ctos/Button";
@@ -9,6 +9,7 @@ import InfoRow from "@/components/ctos/InfoRow";
 import Sheet from "@/components/ctos/Sheet";
 import CtosText from "@/components/CtosText";
 import globalStyles from "@/style/globalStyles";
+import { openLink } from "@/features/favLinks/utils/openLink";
 
 import { leaveThen } from "@/global/motion";
 import { feedback } from "@/hooks/useFeedback";
@@ -45,6 +46,7 @@ export default function TaskDetailsSheet({ task, onClose, onEdit }: Props) {
   const { getCurrentType } = useOptions();
   const currentType = getCurrentType(task.type);
   const newArr = taskTypesArr.filter((type) => type !== currentType);
+
   return (
     <Sheet onClose={onClose} title={`TASK ${taskCode(task.id)}`}>
       <View style={{ gap: 6 }}>
@@ -57,7 +59,13 @@ export default function TaskDetailsSheet({ task, onClose, onEdit }: Props) {
       {task.note ? (
         <Block title="NOTE">
           {/* note if link make it active ? otherwise simple note that can be copied */}
+
           <Text style={globalStyles.textSmall}>{task.note}</Text>
+          {/* <Pressable
+            key={s.id}
+            onPress={() => openLink(s.url, s.title)}
+          >
+          </Pressable> */}
         </Block>
       ) : null}
 
