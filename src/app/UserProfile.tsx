@@ -476,7 +476,6 @@ const UserProfile = () => {
               </Text>
             </View>
                   
-            {/* Latest update option - how can that be achieved */}
             <ButtonRow>
               <Button icon="download-outline" style={s.flex} label="Backup Now"
                 onPress={exportToFile} />              
