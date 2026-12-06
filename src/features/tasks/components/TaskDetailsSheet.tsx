@@ -56,7 +56,7 @@ export default function TaskDetailsSheet({ task, onClose, onEdit }: Props) {
 
       {task.note ? (
         <Block title="NOTE">
-          {/* note if link make it active ? */}
+          {/* note if link make it active ? otherwise simple note that can be copied */}
           <Text style={globalStyles.textSmall}>{task.note}</Text>
         </Block>
       ) : null}
