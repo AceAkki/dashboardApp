@@ -10,7 +10,7 @@ import type { WidgetProps, WidgetRow } from "./tasksWidgetData";
 
 const ROW_H = 54;
 const OPEN_TASKS = { uri: "terminaldeck://TaskManager" };
-const ADD_TASK = { uri: "terminaldeck://TaskManager?add=1" };
+const ADD_TASK = { uri: "terminaldeck-quickadd://new" };
 
 function Row({ row, color }: { row: WidgetRow; color: string }) {
   const c = row.p0 ? C.danger : color;

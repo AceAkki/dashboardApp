@@ -3,6 +3,7 @@ import "@/global/snoozeTask";
 import AlertHost from "@/components/ctos/AlertHost";
 import StatusStrip from "@/components/ctos/StatusStrip";
 import { useEffect, useState } from "react";
+import { AppState } from "react-native";
 import { Stack } from "expo-router";
 import { useShallow } from "zustand/shallow";
 // new ------------------------
@@ -12,6 +13,7 @@ import { Colors } from "@/constants/Colors";
 
 import { useUserStore } from "@/features/auth/useAuthStore";
 import useTaskReminders from "@/features/tasks/hooks/useTaskReminders";
+import { drainQuickAdd } from "@/features/tasks/quickAdd";
 import {bootMap, type BootMapKey} from "@/global/bootMap"
 
 // for widgets
@@ -51,6 +53,15 @@ export default function RootLayout() {
 
   // keeps the phone's reminders in step with the saved tasks, from any screen
   useTaskReminders();
+
+  // tasks added from the home screen dialog while the app was closed or in the background
+  useEffect(() => {
+    drainQuickAdd().catch(() => {});
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "active") drainQuickAdd().catch(() => {});
+    });
+    return () => sub.remove();
+  }, []);
 
   if (!ready) return null;
 

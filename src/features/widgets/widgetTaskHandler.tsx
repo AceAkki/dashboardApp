@@ -4,6 +4,7 @@ import type { WidgetTaskHandlerProps } from "react-native-android-widget";
 import { usePomodoroStore } from "@/features/pomodoro/hooks/pomodoroStore";
 import type { PomodoroMode } from "@/features/pomodoro/hooks/pomodoroStore";
 import { useTaskStore } from "@/features/tasks/hooks/useTasksStore";
+import { drainQuickAdd } from "@/features/tasks/quickAdd";
 import { taskKindOf } from "@/features/tasks/taskTypeUtils";
 import { Fallback } from "./widgetKit";
 import {
@@ -75,6 +76,13 @@ async function handleClick(action: string | undefined, data: Record<string, unkn
 export async function widgetTaskHandler(props: WidgetTaskHandlerProps) {
   const name = props.widgetInfo.widgetName;
   if (!isWidgetName(name)) return;
+
+  // tasks typed into the home screen "+ ADD" dialog wait in files until something loads them
+  try {
+    await drainQuickAdd();
+  } catch {
+    // a failed read must not stop the widget from drawing
+  }
 
   // always draw something: a thrown error would leave Android's "Can't load widget" box on the home screen
   const draw = async () => {

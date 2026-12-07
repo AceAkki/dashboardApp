@@ -7,7 +7,7 @@ import { Panel, Segments, Title } from "./widgetKit";
 import { BOLD, C, REGULAR, hex } from "./widgetTheme";
 
 const OPEN_TASKS = { uri: "terminaldeck://TaskManager" };
-const ADD_TASK = { uri: "terminaldeck://TaskManager?add=1" };
+const ADD_TASK = { uri: "terminaldeck-quickadd://new" };
 
 // 2 x 2: how many tasks of ONE kind. Which kind is decided by which widget the user adds
 // ("Active tasks" or "P0 tasks" in the widget picker). Tap = open the task list.

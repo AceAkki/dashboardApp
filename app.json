@@ -164,6 +164,7 @@
         }
       ],
       ["./plugins/withPackageQueries"],
+      ["./plugins/withQuickAdd"],
       "@react-native-community/datetimepicker"
     ],
     "experiments": {
