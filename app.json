@@ -49,11 +49,14 @@
               "name": "TasksList",
               "label": "Tasks",
               "description": "Recent tasks with current / priority tabs",
-              "minWidth": "250dp",
-              "minHeight": "250dp",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
               "targetCellWidth": 4,
               "targetCellHeight": 4,
+              "maxResizeWidth": "400dp",
+              "maxResizeHeight": "600dp",
               "updatePeriodMillis": 1800000,
+              "previewImage": "./assets/widget-previews/TasksList.png",
               "resizeMode": "horizontal|vertical"
             },
             {
@@ -64,6 +67,7 @@
               "minHeight": "110dp",
               "targetCellWidth": 2,
               "targetCellHeight": 2,
+              "previewImage": "./assets/widget-previews/TaskCountActive.png",
               "updatePeriodMillis": 1800000
             },
             {
@@ -74,6 +78,7 @@
               "minHeight": "110dp",
               "targetCellWidth": 2,
               "targetCellHeight": 2,
+              "previewImage": "./assets/widget-previews/TaskCountP0.png",
               "updatePeriodMillis": 1800000
             },
             {
@@ -84,6 +89,7 @@
               "minHeight": "40dp",
               "targetCellWidth": 4,
               "targetCellHeight": 1,
+              "previewImage": "./assets/widget-previews/AddTask.png", 
               "updatePeriodMillis": 0
             },
             {
@@ -94,6 +100,7 @@
               "minHeight": "40dp",
               "targetCellWidth": 4,
               "targetCellHeight": 1,
+              "previewImage": "./assets/widget-previews/PomodoroBar.png",
               "updatePeriodMillis": 1800000
             },
             {
@@ -104,6 +111,7 @@
               "minHeight": "110dp",
               "targetCellWidth": 4,
               "targetCellHeight": 2,
+              "previewImage": "./assets/widget-previews/PomodoroCard.png",
               "updatePeriodMillis": 1800000
             },
             {
@@ -114,6 +122,7 @@
               "minHeight": "110dp",
               "targetCellWidth": 2,
               "targetCellHeight": 2,
+              "previewImage": "./assets/widget-previews/PomodoroTile.png",
               "updatePeriodMillis": 1800000
             }
           ]
