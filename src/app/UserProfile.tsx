@@ -435,7 +435,7 @@ const UserProfile = () => {
     )
   }
 
-  
+  // backup tab - all settings related to backup and data
   const Backup = () => {
     const lastBackupTxt = lastBackup ?  dateFormat({ dateString: lastBackup, hasTime: true }) : "NO BACKUP";
 
@@ -529,6 +529,7 @@ const UserProfile = () => {
                 {autoBackup ? "ENABLED" : "DISABLED"}
               </Status>
             }>
+
           <View style={{ gap: 8 }}>
             <InfoRow  label="Auto Backup"
               right={
@@ -543,7 +544,6 @@ const UserProfile = () => {
                  thumbColor={autoBackup ? Colors.primary : Colors.textMuted}
                  accessibilityLabel="Auto Backup"
                />
-         
               }>
             </InfoRow>
 
@@ -577,6 +577,7 @@ const UserProfile = () => {
     )
   }
 
+  // core system related settings
   const System = () => {
     return (
       <>

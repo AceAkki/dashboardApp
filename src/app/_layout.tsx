@@ -55,7 +55,6 @@ export default function RootLayout() {
   useTaskReminders();
 
   // tasks added from the home screen dialog while the app was closed or in the background
-  
   useEffect(() => {
     drainQuickAdd().catch(() => {});
     const sub = AppState.addEventListener("change", (s) => {
