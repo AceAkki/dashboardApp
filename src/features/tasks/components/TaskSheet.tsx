@@ -23,6 +23,7 @@ import {
   type Repeat,
 } from "../taskRepeat";
 import TagEditor, { useTagField } from "./TagEditor";
+import SubtaskEditor, { useSubtaskField } from "./SubtaskEditor";
 
 const makeId = () =>
   `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
@@ -55,6 +56,7 @@ export default function TaskSheet({ taskObject, onClose }: Props) {
   const [title, setTitle] = useState(taskObject?.taskName ?? "");
   const [note, setNote] = useState(taskObject?.note ?? "");
   const tagField = useTagField(taskObject?.tags ?? []);
+  const subField = useSubtaskField(taskObject?.subtasks ?? []);
   // tags used on OTHER tasks, offered as tap-to-add
   const known = tagCounts(
     useTaskStore.getState().tasks.filter((t) => t.id !== taskObject?.id),
@@ -97,8 +99,9 @@ export default function TaskSheet({ taskObject, onClose }: Props) {
     }
     const n = cleanNote(note);
     const tags = tagField.final;
+    const subtasks = subField.final;
     if (taskObject) {
-      editTask({ id: taskObject.id, newTask: name, note: n ?? "", tags });
+      editTask({ id: taskObject.id, newTask: name, note: n ?? "", tags, subtasks });
       editRemind({ id: taskObject.id, newTime, repeat: newTime ? repeat : null });
       feedback.success("TASK UPDATED");
       return;
@@ -111,6 +114,7 @@ export default function TaskSheet({ taskObject, onClose }: Props) {
       ...(newTime && repeat ? { repeat } : {}),
       ...(n ? { note: n } : {}),
       ...(tags.length ? { tags } : {}),
+      ...(subtasks.length ? { subtasks } : {}),
     });
     feedback.success("TASK ADDED");
     close();
@@ -138,6 +142,8 @@ export default function TaskSheet({ taskObject, onClose }: Props) {
         maxCount={MAX_NOTE}
         multiline
       />
+
+      <SubtaskEditor field={subField} />
 
       <TagEditor field={tagField} known={known} />
 

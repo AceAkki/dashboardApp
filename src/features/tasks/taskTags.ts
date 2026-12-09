@@ -28,7 +28,7 @@ export const matchTasks = (
     (t) =>
       (!tag || t.tags?.includes(tag)) &&
       (!q ||
-        `${t.taskName}\n${t.note ?? ""}\n${(t.tags ?? []).join(" ")}`
+        `${t.taskName}\n${t.note ?? ""}\n${(t.tags ?? []).join(" ")}\n${(t.subtasks ?? []).map((s) => s.text).join(" ")}`
           .toLowerCase()
           .includes(q)),
   );

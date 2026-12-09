@@ -1,5 +1,6 @@
 import type { taskMain, ALL_TAB } from "./taskTypeUtils";
 import type { Repeat } from "./taskRepeat";
+import type { Subtask } from "./subtasks";
 
 export interface TaskActionData {
   taskName: string;
@@ -12,6 +13,8 @@ export interface TaskActionData {
   note?: string;
   /** optional, up to MAX_TAGS short lowercase tags (no #). Older saved tasks don't have it. */
   tags?: string[];
+  /** optional checklist, up to MAX_SUBTASKS items. Older saved tasks don't have it. */
+  subtasks?: Subtask[];
 }
 
 export type TaskKind = keyof typeof taskMain;

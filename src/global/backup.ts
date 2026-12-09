@@ -16,6 +16,7 @@ import {
 } from "@/features/tasks/taskTypeUtils";
 import { cleanNote, cleanTags } from "@/features/tasks/taskTags";
 import { cleanRepeat } from "@/features/tasks/taskRepeat";
+import { cleanSubtasks } from "@/features/tasks/subtasks";
 import type { TaskActionData } from "@/features/tasks/taskTypes";
 import type { StandupField, snippetType } from "@/features/tools/toolTypes";
 import { feedback } from "@/hooks/useFeedback";
@@ -138,6 +139,7 @@ export function parseBackup(raw: string): ParseResult {
     // note and tags are optional (older backups have neither); both go through the same cleaning as the forms
     const note = cleanNote(t.note);
     const tags = cleanTags(t.tags);
+    const subtasks = cleanSubtasks(t.subtasks);
     // a repeat only makes sense with a reminder time to repeat at
     const repeat = remind ? cleanRepeat(t.repeat) : undefined;
     tasks.push({
@@ -147,6 +149,7 @@ export function parseBackup(raw: string): ParseResult {
       type: getTaskTypes(kind),
       ...(note ? { note } : {}),
       ...(tags.length ? { tags } : {}),
+      ...(subtasks.length ? { subtasks } : {}),
       ...(repeat ? { repeat } : {}),
     });
   }

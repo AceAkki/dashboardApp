@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import type { TaskActionData, MoveTaskProps, TasksTypes } from "../taskTypes";
 import type { Repeat } from "../taskRepeat";
+import type { Subtask } from "../subtasks";
 import { tasksKey } from "@/global/storageKeys";
 import { markEntering } from "@/global/motion";
 
@@ -28,13 +29,16 @@ export interface TaskStore {
   setOpenTask: ({ id, x, y }: { id: string; x: number; y: number }) => void;
   isEditMode: boolean;
   toggleEditMode: () => void;
-  // note / tags: left alone when not passed, removed when passed empty
+  // note / tags / subtasks: left alone when not passed, removed when passed empty
   editTask: (args: {
     id: string;
     newTask: string;
     note?: string;
     tags?: string[];
+    subtasks?: Subtask[];
   }) => void;
+  // ticks or unticks one checklist item of one task
+  toggleSubtask: (id: string, subId: string) => void;
   // repeat: left alone when not passed, removed when null or when there is no time
   editRemind: (args: { id: string; newTime: string; repeat?: Repeat | null }) => void;
 }
@@ -122,7 +126,20 @@ export const useTaskStore = create<TaskStore>()(
           // keep taskID while editing so the form knows which task; clear on close
           taskID: state.isEditMode ? null : state.taskID,
         })),
-      editTask: ({ id, newTask, note, tags }) =>
+      toggleSubtask: (id, subId) =>
+        set((state) => ({
+          tasks: state.tasks.map((task) =>
+            task.id !== id || !task.subtasks
+              ? task
+              : {
+                  ...task,
+                  subtasks: task.subtasks.map((s) =>
+                    s.id === subId ? { ...s, done: !s.done } : s,
+                  ),
+                },
+          ),
+        })),
+      editTask: ({ id, newTask, note, tags, subtasks }) =>
         set((state) => ({
           tasks: state.tasks.map((task) => {
             if (task.id !== id) return task;
@@ -134,6 +151,10 @@ export const useTaskStore = create<TaskStore>()(
             if (tags !== undefined) {
               if (tags.length) next.tags = tags;
               else delete next.tags;
+            }
+            if (subtasks !== undefined) {
+              if (subtasks.length) next.subtasks = subtasks;
+              else delete next.subtasks;
             }
             return next;
           }),

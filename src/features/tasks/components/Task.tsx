@@ -6,7 +6,9 @@ import { Colors } from "@/constants/Colors";
 import Reveal from "@/components/ctos/Reveal";
 import IconButton from "@/components/ctos/IconButton";
 import Chip from "@/components/ctos/Chip";
+import LinkText from "@/components/ctos/LinkText";
 import { text } from "@/style/globalStyles";
+import { subtaskProgress } from "../subtasks";
 import { useTaskStore } from "../hooks/useTasksStore";
 import CtosText from "@/components/CtosText";
 import {
@@ -34,6 +36,7 @@ const Task = ({ taskTxt, showType = true }: Props) => {
   const kind = taskKindOf(taskTxt.type);
   const { taskColor: color, taskGlyph } = taskMain[kind];
   const done = isFinished(kind);
+  const progress = subtaskProgress(taskTxt.subtasks);
   const due = done ? null : formatDue(taskTxt.remindTime, Date.now(), taskTxt.repeat);
   
   const editFromSheet = () => {
@@ -67,19 +70,29 @@ const Task = ({ taskTxt, showType = true }: Props) => {
           ) : null}
         </View>
 
-        <Text style={[taskStyles.taskTxt, done && taskStyles.taskTxtDone]}>
+        <LinkText style={[taskStyles.taskTxt, done && taskStyles.taskTxtDone]}>
           {taskTxt.taskName}
-        </Text>
+        </LinkText>
 
         {taskTxt.note ? (
-          <Text style={taskStyles.noteTxt} numberOfLines={2}>
+          <LinkText style={taskStyles.noteTxt} numberOfLines={2}>
             {taskTxt.note}
-          </Text>
+          </LinkText>
         ) : null}
 
-        {taskTxt.tags?.length || due ? (
+        {taskTxt.tags?.length || due || progress ? (
           <View style={taskStyles.footRow}>
             <View style={taskStyles.tagRow}>
+              {progress ? (
+                <Text
+                  style={[
+                    text.caption,
+                    { color: progress.done === progress.total ? Colors.success : Colors.primary },
+                  ]}
+                >
+                  {`[${progress.done}/${progress.total}]`}
+                </Text>
+              ) : null}
               {(taskTxt.tags ?? []).map((t) => (
                 <Chip key={t} label={`#${t}`} size="sm" />
               ))}

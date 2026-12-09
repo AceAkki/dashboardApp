@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import Block from "@/components/ctos/Block";
 import Button from "@/components/ctos/Button";
@@ -9,7 +9,10 @@ import InfoRow from "@/components/ctos/InfoRow";
 import Sheet from "@/components/ctos/Sheet";
 import CtosText from "@/components/CtosText";
 import globalStyles from "@/style/globalStyles";
-import { openLink } from "@/features/favLinks/utils/openLink";
+import CheckBox from "@/components/ctos/CheckBox";
+import CtosPressable from "@/components/ctos/CtosPressable";
+import LinkText from "@/components/ctos/LinkText";
+import { subtaskProgress } from "../subtasks";
 
 import { leaveThen } from "@/global/motion";
 import { feedback } from "@/hooks/useFeedback";
@@ -45,6 +48,10 @@ export default function TaskDetailsSheet({ task, onClose, onEdit }: Props) {
     : "NOT SET";
   const { getCurrentType } = useOptions();
   const currentType = getCurrentType(task.type);
+  // the sheet's `task` prop is a snapshot, so read the live copy to see ticks right away
+  const live = useTaskStore((s) => s.tasks.find((t) => t.id === task.id)) ?? task;
+  const toggleSubtask = useTaskStore((s) => s.toggleSubtask);
+  const progress = subtaskProgress(live.subtasks);
   const newArr = taskTypesArr.filter((type) => type !== currentType);
 
   return (
@@ -53,19 +60,38 @@ export default function TaskDetailsSheet({ task, onClose, onEdit }: Props) {
         <CtosText style={[globalStyles.textSmall, { color }]}>
           {taskGlyph} {kind}
         </CtosText>
-        <Text style={globalStyles.textTitle}>{task.taskName}</Text>
+        <LinkText style={globalStyles.textTitle}>{task.taskName}</LinkText>
       </View>
 
       {task.note ? (
         <Block title="NOTE">
-          {/* note if link make it active ? otherwise simple note that can be copied */}
+          <LinkText style={globalStyles.textSmall}>{task.note}</LinkText>
+        </Block>
+      ) : null}
 
-          <Text style={globalStyles.textSmall}>{task.note}</Text>
-          {/* <Pressable
-            key={s.id}
-            onPress={() => openLink(s.url, s.title)}
-          >
-          </Pressable> */}
+      {live.subtasks?.length ? (
+        <Block title={`CHECKLIST ${progress?.done}/${progress?.total}`}>
+          {live.subtasks.map((s) => (
+            <CtosPressable
+              key={s.id}
+              haptic="select"
+              onPress={() => toggleSubtask(task.id, s.id)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: s.done }}
+              style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
+            >
+              <CheckBox checked={s.done} />
+              <LinkText
+                style={[
+                  globalStyles.textSmall,
+                  { flex: 1 },
+                  s.done && { textDecorationLine: "line-through", opacity: 0.6 },
+                ]}
+              >
+                {s.text}
+              </LinkText>
+            </CtosPressable>
+          ))}
         </Block>
       ) : null}
 
