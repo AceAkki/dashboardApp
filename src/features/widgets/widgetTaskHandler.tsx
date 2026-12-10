@@ -23,6 +23,7 @@ import { readWidgetState, writeWidgetState } from "./tasksWidgetData";
 async function handleClick(action: string | undefined, data: Record<string, unknown>) {
   // makes sure the saved tasks and timer are loaded before anything is changed
   await loadContext();
+  useTaskStore.getState().reviveDueRepeats();
 
   // ── tasks list widget ──
   if (action === "TAB" || action === "DONE" || action === "UNDO") {

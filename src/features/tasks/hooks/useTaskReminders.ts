@@ -50,8 +50,10 @@ export default function useTaskReminders() {
           const wanted = new Map<string, PlannedReminder>();
           const open = new Set<string>();
           for (const t of useTaskStore.getState().tasks) {
-            if (isFinished(taskKindOf(t.type))) continue;
-            open.add(t.id);
+            const finished = isFinished(taskKindOf(t.type));
+            // a repeating task marked done still rings at its next repeat: that is when it comes back
+            if (finished && !(t.repeat && t.doneAt != null)) continue;
+            if (!finished) open.add(t.id);
             for (const w of reminderPlan(t)) wanted.set(w.id, w);
           }
 

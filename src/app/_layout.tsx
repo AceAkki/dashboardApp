@@ -4,6 +4,7 @@ import AlertHost from "@/components/ctos/AlertHost";
 import StatusStrip from "@/components/ctos/StatusStrip";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
+import * as Notifications from "expo-notifications";
 import { Stack } from "expo-router";
 import { useShallow } from "zustand/shallow";
 // new ------------------------
@@ -68,16 +69,21 @@ export default function RootLayout() {
   // clears the ticks of a repeating task's checklist once its repeat has come round
   useEffect(() => {
     const reset = () => {
-      if (useTaskStore.persist.hasHydrated()) useTaskStore.getState().resetDueChecklists();
+      if (!useTaskStore.persist.hasHydrated()) return;
+      useTaskStore.getState().reviveDueRepeats();
+      useTaskStore.getState().resetDueChecklists();
     };
     reset();
     const unsub = useTaskStore.persist.onFinishHydration(reset);
     const sub = AppState.addEventListener("change", (s) => {
       if (s === "active") reset();
     });
+    // a repeat's reminder arriving while the app is open is the moment it comes back
+    const got = Notifications.addNotificationReceivedListener(reset);
     return () => {
       unsub();
       sub.remove();
+      got.remove();
     };
   }, []);
 

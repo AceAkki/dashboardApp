@@ -2,12 +2,13 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import type { TaskActionData, MoveTaskProps, TasksTypes } from "../taskTypes";
+import type { TaskActionData, MoveTaskProps, TaskKind, TasksTypes } from "../taskTypes";
 import type { Repeat } from "../taskRepeat";
 import type { Subtask } from "../subtasks";
 import { lastOccurrence } from "../taskRepeat";
 import { tasksKey } from "@/global/storageKeys";
 import { markEntering } from "@/global/motion";
+import { DEFAULT_KIND, getTaskTypes, isFinished, taskKindOf } from "../taskTypeUtils";
 
 // the last delete or move, kept so it can be taken back. Not saved: gone when the app closes.
 export type TaskChange =
@@ -44,6 +45,8 @@ export interface TaskStore {
   togglePin: (id: string) => void;
   // unticks the checklist of every open repeating task whose repeat has gone off since its last tick
   resetDueChecklists: (now?: number) => void;
+  // a repeating task that was marked done comes back (unticked) once its repeat has gone off again
+  reviveDueRepeats: (now?: number) => void;
   // repeat: left alone when not passed, removed when null or when there is no time
   editRemind: (args: { id: string; newTime: string; repeat?: Repeat | null }) => void;
 }
@@ -90,18 +93,26 @@ export const useTaskStore = create<TaskStore>()(
             const task = state.tasks.find((t) => t.id === id);
             return task ? ({ kind: "move", id, before: task.type } as TaskChange) : state.lastChange;
           })(),
-          tasks: state.tasks.map((task) =>
-            task.id === id
-              ? {
-                  ...task,
-                  type: {
-                    ...task.type,
-                    [targetType]: true,
-                    [currentType]: false,
-                  },
-                }
-              : task,
-          ),
+          tasks: state.tasks.map((task) => {
+            if (task.id !== id) return task;
+            const next: TaskActionData = {
+              ...task,
+              type: {
+                ...task.type,
+                [targetType]: true,
+                [currentType]: false,
+              },
+            };
+            // a repeating task marked done remembers where to come back to; any other move forgets it
+            if (task.repeat && isFinished(targetType as TaskKind)) {
+              next.doneAt = Date.now();
+              if (!isFinished(currentType as TaskKind)) next.doneFrom = currentType as TaskKind;
+            } else {
+              delete next.doneAt;
+              delete next.doneFrom;
+            }
+            return next;
+          }),
           taskID: null,
         }));
       },
@@ -155,6 +166,28 @@ export const useTaskStore = create<TaskStore>()(
             return next;
           }),
         })),
+      reviveDueRepeats: (now = Date.now()) => {
+        const due = (t: TaskActionData) => {
+          if (!t.repeat || t.doneAt == null || !isFinished(taskKindOf(t.type))) return false;
+          const last = lastOccurrence(t.repeat, t.remindTime, now);
+          return last !== null && t.doneAt < last;
+        };
+        if (!get().tasks.some(due)) return;
+        set((state) => ({
+          tasks: state.tasks.map((t) => {
+            if (!due(t)) return t;
+            const { doneAt, doneFrom, ...rest } = t;
+            return {
+              ...rest,
+              type: getTaskTypes(doneFrom && !isFinished(doneFrom) ? doneFrom : DEFAULT_KIND),
+              ...(t.subtasks
+                ? { subtasks: t.subtasks.map((s) => ({ ...s, done: false })), tickedAt: now }
+                : {}),
+            };
+          }),
+          lastChange: null,
+        }));
+      },
       resetDueChecklists: (now = Date.now()) => {
         const due = (t: TaskActionData) => {
           if (!t.repeat || !t.subtasks?.some((s) => s.done)) return false;

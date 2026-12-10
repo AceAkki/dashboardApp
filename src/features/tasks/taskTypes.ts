@@ -19,6 +19,9 @@ export interface TaskActionData {
   tickedAt?: number;
   /** optional. Pinned tasks sort to the top of their tab. */
   pinned?: boolean;
+  /** repeating tasks only: when it was marked done, and the type it comes back to at its next repeat. */
+  doneAt?: number;
+  doneFrom?: TaskKind;
 }
 
 export type TaskKind = keyof typeof taskMain;

@@ -12,8 +12,10 @@ import { isGitId, parseCoord } from "@/features/auth/profileFields";
 import {
   DEFAULT_KIND,
   getTaskTypes,
+  isFinished,
   taskTypesArr,
 } from "@/features/tasks/taskTypeUtils";
+import type { TaskKind } from "@/features/tasks/taskTypes";
 import { cleanNote, cleanTags } from "@/features/tasks/taskTags";
 import { cleanRepeat } from "@/features/tasks/taskRepeat";
 import { cleanSubtasks } from "@/features/tasks/subtasks";
@@ -152,6 +154,12 @@ export function parseBackup(raw: string): ParseResult {
       ...(subtasks.length ? { subtasks } : {}),
       ...(repeat ? { repeat } : {}),
       ...(t.pinned === true ? { pinned: true } : {}),
+      ...(repeat && isFinished(kind) && typeof t.doneAt === "number" && Number.isFinite(t.doneAt)
+        ? {
+            doneAt: t.doneAt,
+            ...(taskTypesArr.some((k) => k === t.doneFrom && !isFinished(k)) ? { doneFrom: t.doneFrom as TaskKind } : {}),
+          }
+        : {}),
     });
   }
 

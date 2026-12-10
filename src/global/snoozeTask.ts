@@ -1,6 +1,9 @@
 import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import { tasksKey } from "@/global/storageKeys";
 
 import { useTaskStore } from "@/features/tasks/hooks/useTasksStore";
 import { SNOOZE_SUFFIX } from "@/features/tasks/taskRepeat";
@@ -19,10 +22,12 @@ const TASK_NAME = "task-reminder-actions";
 
 export const SNOOZE_TIMES = {
   "snooze-10m": "+10 MIN",
-  "snooze-1h": "+1 HOUR",
   "snooze-tomorrow": "TOMORROW",
 } as const;
 type SnoozeAction = keyof typeof SNOOZE_TIMES;
+
+// Android shows at most 3 buttons: two snoozes and DONE
+const DONE_ACTION = "task-done";
 
 const isSnooze = (id: string): id is SnoozeAction => id in SNOOZE_TIMES;
 
@@ -31,7 +36,6 @@ export const snoozeTime = (action: string, now = new Date()): Date | null => {
   if (!isSnooze(action)) return null;
   const d = new Date(now);
   if (action === "snooze-10m") d.setMinutes(d.getMinutes() + 10);
-  else if (action === "snooze-1h") d.setHours(d.getHours() + 1);
   else {
     d.setDate(d.getDate() + 1);
     d.setHours(9, 0, 0, 0); // tomorrow morning
@@ -41,8 +45,9 @@ export const snoozeTime = (action: string, now = new Date()): Date | null => {
 };
 
 export async function handleSnooze(response: Notifications.NotificationResponse) {
+  const isDone = response.actionIdentifier === DONE_ACTION;
   const at = snoozeTime(response.actionIdentifier);
-  if (!at) return;
+  if (!at && !isDone) return;
   const { identifier, content } = response.notification.request;
   const taskId = typeof content.data?.taskId === "string" ? content.data.taskId : null;
   if (!taskId) return;
@@ -51,8 +56,23 @@ export async function handleSnooze(response: Notifications.NotificationResponse)
 
   // when the app was closed this is a fresh start: wait for the saved tasks to load
   await useTaskStore.persist.rehydrate();
+  // a repeating task marked done yesterday is open again by the time its reminder rings
+  useTaskStore.getState().reviveDueRepeats();
   const task = useTaskStore.getState().tasks.find((t) => t.id === taskId);
   if (!task || isFinished(taskKindOf(task.type))) return;
+
+  if (isDone) {
+    // a repeating task goes to done and comes back at its next repeat (see reviveDueRepeats)
+    useTaskStore.getState().moveTask({ id: taskId, targetType: "done", currentType: taskKindOf(task.type) });
+    // a snooze still waiting for this task must not ring now
+    await Notifications.cancelScheduledNotificationAsync(`${taskId}${SNOOZE_SUFFIX}`).catch(() => {});
+    // a one-off task must not ring later either (the app does the same when it is open)
+    if (!task.repeat) await Notifications.cancelScheduledNotificationAsync(taskId).catch(() => {});
+    // let the saved tasks reach storage before Android may stop this background run
+    await AsyncStorage.getItem(tasksKey);
+    return;
+  }
+  if (!at) return;
 
   // A repeating task keeps its schedule: the snooze is one extra reminder.
   // A normal task simply gets the new time, which also keeps the edit form and the list right.
@@ -97,10 +117,13 @@ if (Platform.OS === "android") {
 
   Notifications.setNotificationCategoryAsync(
     TASK_CATEGORY,
-    (Object.keys(SNOOZE_TIMES) as SnoozeAction[]).map((identifier) => ({
-      identifier,
-      buttonTitle: SNOOZE_TIMES[identifier],
-      options: { opensAppToForeground: false },
-    })),
+    [
+      ...(Object.keys(SNOOZE_TIMES) as SnoozeAction[]).map((identifier) => ({
+        identifier,
+        buttonTitle: SNOOZE_TIMES[identifier],
+        options: { opensAppToForeground: false },
+      })),
+      { identifier: DONE_ACTION, buttonTitle: "DONE", options: { opensAppToForeground: false } },
+    ],
   ).catch(() => {});
 }
