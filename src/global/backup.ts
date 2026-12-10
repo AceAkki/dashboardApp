@@ -151,6 +151,7 @@ export function parseBackup(raw: string): ParseResult {
       ...(tags.length ? { tags } : {}),
       ...(subtasks.length ? { subtasks } : {}),
       ...(repeat ? { repeat } : {}),
+      ...(t.pinned === true ? { pinned: true } : {}),
     });
   }
 

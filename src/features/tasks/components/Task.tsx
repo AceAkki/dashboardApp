@@ -1,5 +1,6 @@
 import { Text, View } from "react-native";
 import { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import CtosPressable from "@/components/ctos/CtosPressable";
 import TaskDetailSheet from "./TaskDetailsSheet";
 import { Colors } from "@/constants/Colors";
@@ -63,6 +64,7 @@ const Task = ({ taskTxt, showType = true }: Props) => {
           accessibilityLabel={`View ${taskTxt.taskName}`}>
         <View style={taskStyles.metaRow}>
           <Text style={text.caption}>{taskCode(taskTxt.id)}</Text>
+          {taskTxt.pinned && !done ? <Ionicons name="pin" size={12} color={Colors.primary} /> : null}
           {showType ? (
             <CtosText style={[taskStyles.typeTag, { color }]}>
               {taskGlyph} {kind}

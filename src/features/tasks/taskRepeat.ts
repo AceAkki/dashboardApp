@@ -39,6 +39,26 @@ export const repeatDue = (iso: string, repeat: Repeat) => {
   return { label: `↻ ${repeat.toUpperCase()}${day} ${clock(d)}`, overdue: false };
 };
 
+// The most recent moment (at or before `now`) the repeat went off, or null for a one-off / bad time.
+// Same rules as reminderPlan: daily every day, weekdays Mon-Fri, weekly on the anchor's weekday.
+export const lastOccurrence = (repeat: Repeat | undefined, remindTime: string, now = Date.now()): number | null => {
+  const anchor = new Date(remindTime);
+  if (!repeat || Number.isNaN(anchor.getTime())) return null;
+  const hour = anchor.getHours();
+  const minute = anchor.getMinutes();
+  for (let back = 0; back <= 7; back++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - back);
+    d.setHours(hour, minute, 0, 0);
+    if (d.getTime() > now) continue;
+    const wd = d.getDay();
+    if (repeat === "weekdays" && (wd === 0 || wd === 6)) continue;
+    if (repeat === "weekly" && wd !== anchor.getDay()) continue;
+    return d.getTime();
+  }
+  return null;
+};
+
 // ── what to hand to the phone ───────────────────────────────────────────────
 
 export type ReminderTrigger =

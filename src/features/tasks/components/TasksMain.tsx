@@ -34,6 +34,9 @@ const TasksMain = ({ taskData, Type, tag = null, query = "" }: TasksMainProps) =
       return aIsFinished ? 1 : -1;
     } 
 
+    // pinned tasks go above the rest of the open ones
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+
     // puts default at last of that list
     if (aIsDefault !== bIsDefault) {
       return aIsDefault ? 1 : -1;

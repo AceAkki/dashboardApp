@@ -15,6 +15,10 @@ export interface TaskActionData {
   tags?: string[];
   /** optional checklist, up to MAX_SUBTASKS items. Older saved tasks don't have it. */
   subtasks?: Subtask[];
+  /** ms timestamp of the last time a checklist tick changed. Used to clear ticks when a repeat comes round. */
+  tickedAt?: number;
+  /** optional. Pinned tasks sort to the top of their tab. */
+  pinned?: boolean;
 }
 
 export type TaskKind = keyof typeof taskMain;

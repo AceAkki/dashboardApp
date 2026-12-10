@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { TaskActionData, MoveTaskProps, TasksTypes } from "../taskTypes";
 import type { Repeat } from "../taskRepeat";
 import type { Subtask } from "../subtasks";
+import { lastOccurrence } from "../taskRepeat";
 import { tasksKey } from "@/global/storageKeys";
 import { markEntering } from "@/global/motion";
 
@@ -39,6 +40,10 @@ export interface TaskStore {
   }) => void;
   // ticks or unticks one checklist item of one task
   toggleSubtask: (id: string, subId: string) => void;
+  // pins / unpins a task (pinned tasks sort to the top of their tab)
+  togglePin: (id: string) => void;
+  // unticks the checklist of every open repeating task whose repeat has gone off since its last tick
+  resetDueChecklists: (now?: number) => void;
   // repeat: left alone when not passed, removed when null or when there is no time
   editRemind: (args: { id: string; newTime: string; repeat?: Repeat | null }) => void;
 }
@@ -136,9 +141,35 @@ export const useTaskStore = create<TaskStore>()(
                   subtasks: task.subtasks.map((s) =>
                     s.id === subId ? { ...s, done: !s.done } : s,
                   ),
+                  tickedAt: Date.now(),
                 },
           ),
         })),
+      togglePin: (id) =>
+        set((state) => ({
+          tasks: state.tasks.map((task) => {
+            if (task.id !== id) return task;
+            const next = { ...task };
+            if (task.pinned) delete next.pinned;
+            else next.pinned = true;
+            return next;
+          }),
+        })),
+      resetDueChecklists: (now = Date.now()) => {
+        const due = (t: TaskActionData) => {
+          if (!t.repeat || !t.subtasks?.some((s) => s.done)) return false;
+          const last = lastOccurrence(t.repeat, t.remindTime, now);
+          return last !== null && (t.tickedAt ?? 0) < last;
+        };
+        if (!get().tasks.some(due)) return; // nothing to do: no state change, no re-render
+        set((state) => ({
+          tasks: state.tasks.map((t) =>
+            due(t)
+              ? { ...t, subtasks: t.subtasks!.map((s) => ({ ...s, done: false })), tickedAt: now }
+              : t,
+          ),
+        }));
+      },
       editTask: ({ id, newTask, note, tags, subtasks }) =>
         set((state) => ({
           tasks: state.tasks.map((task) => {
@@ -155,6 +186,9 @@ export const useTaskStore = create<TaskStore>()(
             if (subtasks !== undefined) {
               if (subtasks.length) next.subtasks = subtasks;
               else delete next.subtasks;
+              // only a real tick change counts; renaming the task must not move the baseline
+              const ticks = (l?: Subtask[]) => (l ?? []).filter((s) => s.done).map((s) => s.id).join();
+              if (ticks(subtasks) !== ticks(task.subtasks)) next.tickedAt = Date.now();
             }
             return next;
           }),

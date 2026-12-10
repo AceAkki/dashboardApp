@@ -12,6 +12,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { Colors } from "@/constants/Colors";
 
 import { useUserStore } from "@/features/auth/useAuthStore";
+import { useTaskStore } from "@/features/tasks/hooks/useTasksStore";
 import useTaskReminders from "@/features/tasks/hooks/useTaskReminders";
 import { drainQuickAdd } from "@/features/tasks/quickAdd";
 import {bootMap, type BootMapKey} from "@/global/bootMap"
@@ -55,12 +56,29 @@ export default function RootLayout() {
   useTaskReminders();
 
   // tasks added from the home screen dialog while the app was closed or in the background
+  
   useEffect(() => {
     drainQuickAdd().catch(() => {});
     const sub = AppState.addEventListener("change", (s) => {
       if (s === "active") drainQuickAdd().catch(() => {});
     });
     return () => sub.remove();
+  }, []);
+
+  // clears the ticks of a repeating task's checklist once its repeat has come round
+  useEffect(() => {
+    const reset = () => {
+      if (useTaskStore.persist.hasHydrated()) useTaskStore.getState().resetDueChecklists();
+    };
+    reset();
+    const unsub = useTaskStore.persist.onFinishHydration(reset);
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "active") reset();
+    });
+    return () => {
+      unsub();
+      sub.remove();
+    };
   }, []);
 
   if (!ready) return null;

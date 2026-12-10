@@ -22,11 +22,12 @@ export default function OptionsPopup({
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const popupWidth = size.width;
-  const { moveTask, deleteTask, toggleEditMode } = useTaskStore(
+  const { moveTask, deleteTask, toggleEditMode, togglePin } = useTaskStore(
     useShallow((state) => ({
       moveTask: state.moveTask,
       deleteTask: state.deleteTask,
       toggleEditMode: state.toggleEditMode,
+      togglePin: state.togglePin,
     })),
   );
 
@@ -74,6 +75,14 @@ export default function OptionsPopup({
               label="Remind Me"
               isDisabled={isFinished(taskKindOf(taskObject.type))}
               onPress={handleToggleEdit}
+            />
+            <MenuItem
+              label={taskObject.pinned ? "Unpin" : "Pin to top"}
+              isDisabled={isFinished(taskKindOf(taskObject.type))}
+              onPress={() => {
+                togglePin(taskObject.id);
+                onClose();
+              }}
             />
             <MenuItem label="Edit Task" onPress={handleToggleEdit} />
             <MenuItem
