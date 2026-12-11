@@ -123,10 +123,10 @@ export function runCommand(
       navigate(GO_ROUTES[target]);
       return { ok: true, message: `OPENING ${target.toUpperCase()}` };
     }
-    // need to add find too
 
+    // need to add find too - is it really useful considering task search already exists
     case "find":{
-      const action = rest[0]?.toLowerCase();
+      const string = rest[0]?.toLowerCase();
 
     }
 
