@@ -125,6 +125,11 @@ export function runCommand(
     }
     // need to add find too
 
+    case "find":{
+      const action = rest[0]?.toLowerCase();
+
+    }
+
     // init added for the ease of use
     case "init": {
       const targetApp = rest.join("").trim().toLowerCase();
