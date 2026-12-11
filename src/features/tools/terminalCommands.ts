@@ -123,6 +123,7 @@ export function runCommand(
       navigate(GO_ROUTES[target]);
       return { ok: true, message: `OPENING ${target.toUpperCase()}` };
     }
+    // need to add find too
 
     // init added for the ease of use
     case "init": {
