@@ -38,10 +38,10 @@ type Props = {
 // fill / outline / pressed fill / icon colour for each variant, from the shared button colours
 const LOOK: Record<Variant, { fill: string; edge: string; pressed: string; ink: string }> = {
   primary: {
-    fill: Colors.primary,
-    edge: Colors.primary,
-    pressed: Colors.primaryHover,
-    ink: Colors.textOnPrimary,
+    fill: Colors.action,
+    edge: Colors.action,
+    pressed: Colors.actionHover,
+    ink: Colors.textOnAction,
   },
   secondary: {
     fill: Colors.secondarySoft,

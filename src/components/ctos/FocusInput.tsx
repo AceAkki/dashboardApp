@@ -45,7 +45,7 @@ export default function FocusInput({ style, error, onFocus, onBlur, ...rest }: P
         style,
         {
           borderColor: glow.interpolate({ inputRange: [0, 1], outputRange: [Colors.border, Colors.primary] }),
-          backgroundColor: glow.interpolate({ inputRange: [0, 1], outputRange: [Colors.secondarySoft, "#0A282F"] }),
+          backgroundColor: glow.interpolate({ inputRange: [0, 1], outputRange: [Colors.secondarySoft, Colors.focusFill] }),
         },
         error && styles.error,
         { transform: [{ translateX: x }] },

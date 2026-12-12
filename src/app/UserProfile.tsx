@@ -2,6 +2,7 @@ import { useState, } from "react";
 import { useShallow } from "zustand/shallow";
 import {
   Alert,
+  BackHandler,
   Image,
   Platform,
   ScrollView,
@@ -16,7 +17,8 @@ import { TabView } from "react-native-tab-view";
 import Constants from "expo-constants";
 
 import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "@/constants/Colors";
+import { ACTIVE_THEME, Colors, PALETTES } from "@/constants/Colors";
+import { Typography } from "@/constants/Typography";
 import globalStyles, {
   iconSize,
   hudDNG,
@@ -72,6 +74,7 @@ import { openExactAlarmSettings } from "@/global/exactAlarm";
 import { APP_TAG } from "@/global/appInfo";
 import { feedback } from "@/hooks/useFeedback";
 import { bootMap } from "@/global/bootMap";
+import { THEME_IDS, THEME_LABELS, readTheme, saveTheme, type ThemeId } from "@/global/theme";
 
 import BackUpPickerSheet from "@/components/ctos/BackupPickerSheet"
 
@@ -168,6 +171,9 @@ const UserProfile = () => {
   const [errors, setErrors] = useState<Errors>({});
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [isEditingBackup, setIsEditingBackup] = useState(false);
+  // the theme saved for the next start; it differs from ACTIVE_THEME until the app is restarted
+  const [theme, setTheme] = useState<ThemeId>(readTheme);
+  const themePending = theme !== ACTIVE_THEME;
 
   // every time editing starts, the fields show what is saved right now
   const startEdit = () => {
@@ -540,7 +546,7 @@ const UserProfile = () => {
                    setAutoBackup();
                    feedback.tap(); 
                  }}
-                 trackColor={{ false: Colors.secondary, true: "#00E5FF55" }}
+                 trackColor={{ false: Colors.secondary, true: Colors.primary + "55" }}
                  thumbColor={autoBackup ? Colors.primary : Colors.textMuted}
                  accessibilityLabel="Auto Backup"
                />
@@ -581,6 +587,66 @@ const UserProfile = () => {
   const System = () => {
     return (
       <>
+      <Panel
+        title="Theme"
+        right={<Status tone={themePending ? "err" : "ok"}>{themePending ? "RESTART" : "ACTIVE"}</Status>}
+      >
+        <View style={{ gap: 8 }}>
+          <View style={s.themeGrid}>
+            {THEME_IDS.map((id) => {
+              const pal = PALETTES[id];
+              const picked = theme === id;
+              return (
+                <CtosPressable
+                  key={id}
+                  haptic="select"
+                  onPress={() => {
+                    setTheme(id);
+                    saveTheme(id);
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: picked }}
+                  accessibilityLabel={`${THEME_LABELS[id]} theme`}
+                  style={[
+                    s.themeTile,
+                    { backgroundColor: pal.secondarySoft, borderColor: picked ? pal.primary : pal.border },
+                  ]}
+                >
+                  <Text style={[s.themeName, { color: picked ? pal.primary : pal.textPrimary }]}>
+                    {picked ? "✓ " : ""}
+                    {THEME_LABELS[id]}
+                  </Text>
+                  <View style={s.themeBar}>
+                    <View style={[s.themeSwatch, { backgroundColor: pal.primary }]} />
+                    <View style={[s.themeSwatch, { backgroundColor: pal.surface, borderColor: pal.border }]} />
+                    <View style={[s.themeSwatch, { backgroundColor: pal.border }]} />
+                  </View>
+                </CtosPressable>
+              );
+            })}
+          </View>
+
+          <Hint>
+            {themePending
+              ? `${THEME_LABELS[theme]} is saved. Close the app and open it again to use it.`
+              : `Running ${THEME_LABELS[ACTIVE_THEME]}. A new theme starts after the app is restarted.`}
+          </Hint>
+
+          {themePending ? (
+            <CtosItem baseDelay={0}>
+              <Button
+                label="Restart to apply"
+                icon="power-outline"
+                onPress={() => {
+                  feedback.success("CLOSING, OPEN THE APP AGAIN");
+                  setTimeout(() => BackHandler.exitApp(), 700);
+                }}
+              />
+            </CtosItem>
+          ) : null}
+        </View>
+      </Panel>
+
       <Panel
         title="Boot"
         right={
@@ -636,7 +702,7 @@ const UserProfile = () => {
               setHaptics(on);
               if (on) feedback.tap(); // a sample, so you feel what it does
               }}
-              trackColor={{ false: Colors.secondary, true: "#00E5FF55" }}
+              trackColor={{ false: Colors.secondary, true: Colors.primary + "55" }}
               thumbColor={haptics ? Colors.primary : Colors.textMuted}
               accessibilityLabel="Haptics"
               />
@@ -818,5 +884,10 @@ const s = StyleSheet.create({
   statRow: { flexDirection: "row", gap: 8},
   flex: { flex: 1 },
   pair: { flexDirection: "row", gap: 10 },
+  themeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  themeTile: { width: "48%", flexGrow: 1, borderWidth: 1, padding: 10, gap: 8 },
+  themeName: { fontFamily: Typography.primary_bold, fontSize: 12, letterSpacing: 1.5 },
+  themeBar: { flexDirection: "row", gap: 3 },
+  themeSwatch: { flex: 1, height: 8, borderWidth: 1, borderColor: "transparent" },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 });

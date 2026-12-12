@@ -404,9 +404,9 @@ export const buttonLook: Record<
   { box: object; pressed: object; textColor: string }
 > = {
   primary: {
-    box: { ...btnShell, backgroundColor: Colors.primary, borderColor: Colors.primary, ...glowBase },
-    pressed: { backgroundColor: Colors.primaryHover, borderColor: Colors.primaryHover },
-    textColor: Colors.textOnPrimary,
+    box: { ...btnShell, backgroundColor: Colors.action, borderColor: Colors.action, ...glowBase },
+    pressed: { backgroundColor: Colors.actionHover, borderColor: Colors.actionHover },
+    textColor: Colors.textOnAction,
   },
   secondary: {
     box: { ...btnShell, backgroundColor: Colors.secondarySoft, borderColor: hud.edge },

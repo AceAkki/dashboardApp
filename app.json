@@ -13,12 +13,16 @@
       "bundleIdentifier": "com.aceakki.terminaldeck",
       "supportsTablet": false,
       "infoPlist": {
-        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": true }
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
       }
     },
     "android": {
       "package": "com.aceakki.terminaldeck",
-      "permissions": ["SCHEDULE_EXACT_ALARM"],
+      "permissions": [
+        "SCHEDULE_EXACT_ALARM"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#04080B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -89,7 +93,7 @@
               "minHeight": "40dp",
               "targetCellWidth": 4,
               "targetCellHeight": 1,
-              "previewImage": "./assets/widget-previews/AddTask.png", 
+              "previewImage": "./assets/widget-previews/AddTask.png",
               "updatePeriodMillis": 0
             },
             {
@@ -172,9 +176,14 @@
           }
         }
       ],
-      ["./plugins/withPackageQueries"],
-      ["./plugins/withQuickAdd"],
-      "@react-native-community/datetimepicker"
+      [
+        "./plugins/withPackageQueries"
+      ],
+      [
+        "./plugins/withQuickAdd"
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

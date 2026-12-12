@@ -53,7 +53,7 @@ export default function CtosNavBar() {
     <View style={styles.bar}>
       {ITEMS.map((item) => {
         const active = pathname === item.path.toLowerCase();
-        const color = active ? Colors.primary : Colors.textSecondary;
+        const color = active ? Colors.onChrome : Colors.onChromeDim;
         return (
           <CtosPressable
             key={item.label}
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderTopWidth: 1,
     borderTopColor: hud.faint,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.chrome,
   },
   item: {
     flex: 1,
@@ -106,8 +106,8 @@ const styles = StyleSheet.create({
     top: -1,
     width: "50%",
     height: 2,
-    backgroundColor: Colors.primary,
-    shadowColor: Colors.primary,
+    backgroundColor: Colors.onChrome,
+    shadowColor: Colors.onChrome,
     shadowOpacity: 0.8,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 0 },

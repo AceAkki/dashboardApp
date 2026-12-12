@@ -30,7 +30,7 @@ export default function IconButton({
   style,
 }: Props) {
   const color =
-    variant === "primary" ? Colors.textOnPrimary : variant === "box" ? Colors.primary : Colors.textSecondary;
+    variant === "primary" ? Colors.textOnAction : variant === "box" ? Colors.primary : Colors.textSecondary;
   const glyph = variant === "plain" ? iconSize.lg : size >= 60 ? iconSize.lg + 10 : iconSize.md + 2;
 
   return (
@@ -57,5 +57,5 @@ const styles = StyleSheet.create({
 const variantStyle = StyleSheet.create({
   plain: {},
   box: { borderWidth: 1, borderColor: hud.edge, backgroundColor: Colors.secondarySoft, borderRadius: radius.xs },
-  primary: { backgroundColor: Colors.primary, borderRadius: radius.xs, ...glowBase },
+  primary: { backgroundColor: Colors.action, borderRadius: radius.xs, ...glowBase },
 });
