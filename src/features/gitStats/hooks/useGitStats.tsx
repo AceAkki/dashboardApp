@@ -87,7 +87,20 @@ export const getGitData = async (userid: string): Promise<GitStats | null> => {
       throw new Error(`API error ${res.status}`);
     }
     let userData: GitUser = await res.json();
-    let reposDataArr = (await fetchData(userData.repos_url)) as GitRepository[];
+    
+    // defines the repos url param for search
+    const reposParam = "?per_page=100&page=";
+    // get public repos count 
+    let publicReposCount = userData.public_repos;
+    // pages count max we could go is 100 for github 
+    let pageCount = (publicReposCount > 100) ? Math.ceil(publicReposCount / 100) : 1;
+    // created a repos urls array to fetch all urls
+    let reposURLSArray = Array.from(Array(pageCount)).map((__,i)=> i+1).map((num) => `${userData.repos_url}${reposParam}${num}`);
+    const allRepoDataArray = await Promise.all(
+      reposURLSArray.map(async (link) => (await fetchData(link)) as GitRepository[])
+    );
+    // repos main data arr that contains all repos objects after flat()
+    let reposDataArr = allRepoDataArray.flat();
     if (!reposDataArr) return null;
     let lastPushedRepo = reposDataArr
       .filter((repo) => Boolean(repo.pushed_at))
